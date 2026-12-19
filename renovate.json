@@ -4,12 +4,15 @@
     "config:recommended"
   ],
   "semanticCommits": "enabled",
+  "gitIgnoredAuthors": [
+    "41898282+github-actions[bot]@users.noreply.github.com"
+  ],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "github-readonly プラグインに同梱する github-mcp-server のバージョン",
+      "description": "各 MCP プラグインに同梱する上流のバージョン（plugins/<plugin>/versions.env の `# renovate:` コメント付きの行）",
       "managerFilePatterns": [
-        "/^plugins/github-readonly/versions\\.env$/"
+        "/^plugins/[^/]+/versions\\.env$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=(?<currentValue>\\S+)"
@@ -25,17 +28,6 @@
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
-    },
-    {
-      "matchDepNames": [
-        "github/github-mcp-server"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true,
-      "description": "github-mcp-server のマイナー・パッチの更新は自動マージする"
     }
   ]
 }

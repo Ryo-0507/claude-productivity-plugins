@@ -1,0 +1,53 @@
+name: mcp-plugin-release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - plugins/**
+      - tools/**
+      - .claude-plugin/marketplace.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-plugin-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # PR で承認した sha256 と同じ zip ができたときだけ公開する
+      - name: 未公開のプラグインをビルドし直し、sha256 を確かめて GitHub Release に公開する
+        run: |
+          for build in plugins/*/tools/build.py; do
+            plugin="$(basename "$(dirname "$(dirname "$build")")")"
+            dist="dist/${plugin}"
+            tag="$(python3 tools/marketplace.py tag --plugin "$plugin")"
+            if [ -z "$tag" ]; then
+              echo "${plugin} は marketplace.json に未登録です"
+              continue
+            fi
+            if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" --silent 2> /dev/null; then
+              echo "${tag} は公開済みです"
+              continue
+            fi
+            python3 "$build" build --out "$dist" --version "${tag#"${plugin}-"}"
+            python3 tools/marketplace.py verify --dist "$dist"
+            # リリースノートは、同じプラグインの前回のリリースからの差分にする
+            previous="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+              --jq "[.[].tag_name | select(startswith(\"${plugin}-\"))][0] // empty")"
+            gh release create "$tag" "$dist"/*.zip --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "$tag" --generate-notes \
+              ${previous:+--notes-start-tag "$previous"}
+          done
