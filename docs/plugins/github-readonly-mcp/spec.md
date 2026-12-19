@@ -7,7 +7,9 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 非エンジニアが、内容を理解しないまま `git push` などの実行を許可して、意図しない変更を push してしまう事故を防ぎつつ、GitHub のコードを参照・質問できるようにする。
 
-## github-mcp-server
+## 設計
+
+### github-mcp-server
 
 - [github/github-mcp-server](https://github.com/github/github-mcp-server) を同梱する
 - 同梱バージョンの記載場所：`plugins/github-readonly/versions.env`
@@ -16,24 +18,24 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 - `--read-only` で起動し、書き込み用のツールをそもそも提供しない（主な防御）
   - OAuth の `repo` スコープは読み書きが一体なので、トークンの権限では書き込みを止められない
 
-## Skill
+### Skill
 
 - GitHub の参照には github-mcp-server を使うよう Claude に指示する
 - `git push`・`gh`・`curl` などで直接アクセスさせない
 - 書き込みを頼まれたら断らせる
 
-## hooks（補助）
+### hooks（補助）
 
 - Skill をすり抜けて `git push` や `gh` を実行しようとしたら、実行前にブロックする
 - コマンドの書き方次第ですり抜けられるガードレールで、完全な防御ではない
 
-## 自動チェック
+### 自動チェック
 
 - 公式のチェックサムとの照合
 - ビルド来歴の証明（attestation）の検証
 - 読み取り専用モードで、書き込み用のツールが 0 個であること
 
-## 配布物
+### 配布物
 
 - OS 別の zip
   - Windows
