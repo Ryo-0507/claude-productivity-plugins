@@ -12,11 +12,26 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ## 構成
 
-- **認証**：github-mcp-server に組み込まれた OAuth で、初回にブラウザからログインする。PAT は使わない
-- **github-mcp-server**：`--read-only` で起動し、書き込み用のツールをそもそも提供しない（主な防御）
-  - OAuth の `repo` スコープは読み書きが一体なので、トークンの権限では書き込みを止められない
-- **Skill**：GitHub の参照には github-mcp-server を使い、`git push`・`gh`・`curl` などで直接アクセスしないよう Claude に指示する。書き込みを頼まれたら断らせる
-- **hooks**：Skill をすり抜けて `git push` や `gh` を実行しようとしたら、実行前にブロックする（補助のガードレールで、コマンドの書き方次第ですり抜けられる）
+### 認証
+
+- github-mcp-server に組み込まれた OAuth で、初回にブラウザからログインする
+- PAT は使わない
+
+### github-mcp-server（主な防御）
+
+- `--read-only` で起動し、書き込み用のツールをそもそも提供しない
+- OAuth の `repo` スコープは読み書きが一体なので、トークンの権限では書き込みを止められない
+
+### Skill
+
+- GitHub の参照には github-mcp-server を使うよう Claude に指示する
+- `git push`・`gh`・`curl` などで直接アクセスさせない
+- 書き込みを頼まれたら断らせる
+
+### hooks（補助）
+
+- Skill をすり抜けて `git push` や `gh` を実行しようとしたら、実行前にブロックする
+- コマンドの書き方次第ですり抜けられるガードレールで、完全な防御ではない
 
 ## リリース運用での固有の値
 
@@ -34,5 +49,8 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ### 配布物
 
-- OS 別の zip（Windows / Mac Apple Silicon / Mac Intel）
-- リポジトリに置くと全 OS 分が全員に複製されるため、Release に置く
+- OS 別の zip
+  - Windows
+  - Mac Apple Silicon
+  - Mac Intel
+- リポジトリに置くと全 OS 分が全員に複製されて無駄に容量を使うため、Release に置く

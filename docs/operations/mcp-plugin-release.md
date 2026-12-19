@@ -40,8 +40,6 @@ sequenceDiagram
 
 ## 3. 初期に設定したこと
 
-コードに現れない設定。
-
 - Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にした
 - Mend Renovate の GitHub App をインストールした
 - main にルールセットを設定し、PR 経由の変更だけを許可して、Code Owners のレビューを必須にした
