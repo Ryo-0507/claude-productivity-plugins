@@ -1,0 +1,69 @@
+name: mcp-plugin-check
+
+on:
+  pull_request:
+    paths:
+      - plugins/**
+      - tools/**
+      - .claude-plugin/marketplace.json
+      - .github/workflows/mcp-plugin-*
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-plugin-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      # 配信中のバージョンでビルドして sha256 が一致すれば、そのプラグインは変わっていない。
+      # 一致しない（または未登録の）プラグインだけ、新しいバージョンでビルドして marketplace.json に書く
+      - name: 各プラグインをビルドして検証し、marketplace.json の sha256 をそろえる
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          new_version="$(date -u +%Y.%m.%d)-${HEAD_SHA::7}"
+          for build in plugins/*/tools/build.py; do
+            plugin="$(basename "$(dirname "$(dirname "$build")")")"
+            tag="$(python3 tools/marketplace.py tag --plugin "$plugin")"
+            if [ -n "$tag" ]; then
+              python3 "$build" build --out "dist/current/${plugin}" --version "${tag#"${plugin}-"}"
+              if python3 tools/marketplace.py verify --dist "dist/current/${plugin}"; then
+                continue
+              fi
+            fi
+            python3 "$build" build --out "dist/new/${plugin}" --version "$new_version"
+            python3 tools/marketplace.py update --dist "dist/new/${plugin}" --repo "$GITHUB_REPOSITORY" --tag "${plugin}-${new_version}"
+            python3 tools/marketplace.py verify --dist "dist/new/${plugin}"
+          done
+
+      - name: marketplace.json の変更を PR にコミットする
+        env:
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if git diff --quiet .claude-plugin/marketplace.json; then
+            exit 0
+          fi
+          if [ "$SAME_REPO" != "true" ]; then
+            echo "::error::フォークからの PR には書き込めないため、次の差分を marketplace.json に反映してください"
+            git diff
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .claude-plugin/marketplace.json
+          git commit -m "chore(marketplace): 配布物の sha256 を更新する"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"

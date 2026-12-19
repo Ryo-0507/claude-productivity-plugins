@@ -37,9 +37,17 @@ sequenceDiagram
 - Mend Renovate の GitHub App をインストールした
 - Renovate の `gitIgnoredAuthors` に github-actions[bot] を入れた。自動チェックが PR にコミットしても、Renovate がその PR の更新を止めないようにするため
 
-## 3. プラグインごとに決めること
+## 3. プラグインを追加するときにやること
 
-- 上流の MCP サーバーと、同梱バージョンの記載場所
-- Renovate の待機期間
-- 自動チェックで何を確認するか
-- 配布物の単位（OS 別など）
+共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`plugins/*/tools/build.py` があるディレクトリをすべてプラグインとして扱う。
+
+- `plugins/<プラグイン>/tools/build.py` に `build --out <ディレクトリ> --version <バージョン>` を作る
+  - 上流の実行ファイルを検証してから、配布物の zip を作る
+  - zip の一覧を `builds.json`（`name`・`description`・`file`・`sha256` の配列）に書く
+  - 同じ入力から同じ zip ができるようにする（ファイルの日時・並び順・権限を固定）
+- 同梱する上流のバージョンを `plugins/<プラグイン>/versions.env` に書く
+  - 直前の行に `# renovate: datasource=... depName=...` を付ける
+- `renovate.json` の `packageRules` に、上流の待機期間（`minimumReleaseAge`）を追加する
+- `docs/plugins/` に、上流の MCP サーバー・自動チェックで確認すること・配布物の単位を書く
+
+Release のタグは `<プラグイン>-<日付>-<コミット>` になる。

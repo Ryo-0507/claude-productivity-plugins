@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""github-readonly プラグインの OS 別 zip をビルドし、リリースを管理するスクリプト。
+"""github-readonly プラグインの OS 別 zip をビルドするスクリプト。
 
-サブコマンド:
-  build               OS 別の zip を作成し、dist/ に出力する
-  verify-readonly     github-mcp-server が読み取り専用ツールだけを提供することを確認する
-  marketplace-tag     marketplace.json に書かれた github-readonly のタグを出力する
-  update-marketplace  marketplace.json に OS 別プラグインのエントリを書き込む
-  verify-marketplace  marketplace.json の sha256 がビルドした zip と一致することを確認する
+MCP プラグイン共通のワークフローから `build --out <dir> --version <version>` として呼ばれる。
+同梱する github-mcp-server を検証したうえで、OS 別の zip と builds.json を出力する。
 
-Python の標準ライブラリだけで動作する。
+Python の標準ライブラリだけで動作する（ビルド来歴の検証には gh を使う）。
 """
 
 import argparse
@@ -25,7 +21,6 @@ from pathlib import Path
 
 SOURCE_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = SOURCE_DIR.parent.parent
-MARKETPLACE_JSON = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 UPSTREAM_REPO = "github/github-mcp-server"
 MCP_SERVER_NAME = "github"
 # 利用者の PC での起動と CI での検査の両方で使う、github-mcp-server の起動引数
@@ -200,25 +195,6 @@ def write_zip(path: Path, files: dict) -> None:
             zf.writestr(info, data)
 
 
-def cmd_build(args: argparse.Namespace) -> None:
-    version = upstream_version()
-    checksums = fetch_checksums(version)
-    third_party = fetch_third_party_licenses(version)
-    out_dir = Path(args.out)
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    builds = []
-    for key, platform in PLATFORMS.items():
-        upstream = fetch_upstream_files(version, platform["asset"], checksums, args.verify_attestations)
-        zip_path = out_dir / f"{platform['plugin_name']}.zip"
-        write_zip(zip_path, plugin_files(platform, upstream, third_party, args.version))
-        digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
-        builds.append({"platform": key, "file": zip_path.name, "sha256": digest})
-        print(f"{zip_path.name}  sha256={digest}")
-
-    (out_dir / "builds.json").write_text(json.dumps(builds, indent=2) + "\n", encoding="utf-8")
-
-
 def mcp_tools(binary: Path) -> list:
     """MCP の initialize と tools/list を送り、提供されるツール一覧を返す。"""
     requests = [
@@ -245,9 +221,8 @@ def mcp_tools(binary: Path) -> list:
     raise SystemExit("tools/list の応答を受け取れませんでした")
 
 
-def cmd_verify_readonly(args: argparse.Namespace) -> None:
-    version = upstream_version()
-    upstream = fetch_upstream_files(version, VERIFY_ASSET, fetch_checksums(version), args.verify_attestations)
+def verify_readonly(version: str, attest: bool) -> None:
+    upstream = fetch_upstream_files(version, VERIFY_ASSET, fetch_checksums(version), attest)
     with tempfile.TemporaryDirectory() as tmp:
         binary = Path(tmp) / "github-mcp-server"
         binary.write_bytes(upstream["github-mcp-server"])
@@ -263,81 +238,38 @@ def cmd_verify_readonly(args: argparse.Namespace) -> None:
     print("すべてのツールが読み取り専用です")
 
 
-def cmd_update_marketplace(args: argparse.Namespace) -> None:
-    builds = json.loads((Path(args.dist) / "builds.json").read_text(encoding="utf-8"))
-    marketplace = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
-    entries = {p["name"]: p for p in marketplace["plugins"]}
+def cmd_build(args: argparse.Namespace) -> None:
+    version = upstream_version()
+    attest = not args.skip_attestations
+    verify_readonly(version, attest)
+    checksums = fetch_checksums(version)
+    third_party = fetch_third_party_licenses(version)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    for build in builds:
-        platform = PLATFORMS[build["platform"]]
-        entries[platform["plugin_name"]] = {
-            "name": platform["plugin_name"],
-            "description": platform["description"],
-            "source": {
-                "source": "archive",
-                "url": f"https://github.com/{args.repo}/releases/download/{args.tag}/{build['file']}",
-                "sha256": build["sha256"],
-            },
-        }
+    builds = []
+    for platform in PLATFORMS.values():
+        upstream = fetch_upstream_files(version, platform["asset"], checksums, attest)
+        zip_path = out_dir / f"{platform['plugin_name']}.zip"
+        write_zip(zip_path, plugin_files(platform, upstream, third_party, args.version))
+        digest = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+        builds.append({"name": platform["plugin_name"], "description": platform["description"],
+                       "file": zip_path.name, "sha256": digest})
+        print(f"{zip_path.name}  sha256={digest}")
 
-    marketplace["plugins"] = list(entries.values())
-    MARKETPLACE_JSON.write_text(json.dumps(marketplace, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-def marketplace_tag() -> str | None:
-    """marketplace.json に書かれた github-readonly のタグを返す。未登録なら None。"""
-    marketplace = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
-    names = {p["plugin_name"] for p in PLATFORMS.values()}
-    for entry in marketplace["plugins"]:
-        if entry["name"] in names:
-            return entry["source"]["url"].split("/releases/download/")[1].split("/")[0]
-    return None
-
-
-def cmd_marketplace_tag(args: argparse.Namespace) -> None:
-    tag = marketplace_tag()
-    if tag is None:
-        raise SystemExit("marketplace.json に github-readonly のエントリがありません")
-    print(tag)
-
-
-def cmd_verify_marketplace(args: argparse.Namespace) -> None:
-    builds = json.loads((Path(args.dist) / "builds.json").read_text(encoding="utf-8"))
-    marketplace = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
-    expected = {PLATFORMS[b["platform"]]["plugin_name"]: b["sha256"] for b in builds}
-    actual = {p["name"]: p["source"]["sha256"] for p in marketplace["plugins"] if p["name"] in expected}
-    mismatched = [name for name in expected if actual.get(name) != expected[name]]
-    if mismatched:
-        raise SystemExit(f"marketplace.json の sha256 がビルドした zip と一致しません: {', '.join(mismatched)}")
-    print(f"{len(expected)} 件の sha256 が一致しました")
+    (out_dir / "builds.json").write_text(json.dumps(builds, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    build = sub.add_parser("build", help="OS 別の zip を作成する")
+    build = sub.add_parser("build", help="github-mcp-server を検証し、OS 別の zip を作成する")
     build.add_argument("--out", default="dist", help="出力先ディレクトリ")
     build.add_argument("--version", default="0.0.0-dev", help="プラグインのバージョン")
-    build.add_argument("--verify-attestations", action="store_true", help="github-mcp-server のビルド来歴の証明を gh で検証する")
+    build.add_argument("--skip-attestations", action="store_true",
+                       help="ビルド来歴の証明の検証を省く（gh にログインしていない手元での確認用）")
     build.set_defaults(func=cmd_build)
-
-    verify = sub.add_parser("verify-readonly", help="読み取り専用ツールだけが提供されることを確認する")
-    verify.add_argument("--verify-attestations", action="store_true", help="github-mcp-server のビルド来歴の証明を gh で検証する")
-    verify.set_defaults(func=cmd_verify_readonly)
-
-    tag = sub.add_parser("marketplace-tag", help="marketplace.json に書かれたタグを出力する")
-    tag.set_defaults(func=cmd_marketplace_tag)
-
-    update = sub.add_parser("update-marketplace", help="marketplace.json を更新する")
-    update.add_argument("--dist", default="dist", help="build の出力先ディレクトリ")
-    update.add_argument("--repo", required=True, help="このリポジトリ（owner/repo）")
-    update.add_argument("--tag", required=True, help="zip を添付するリリースのタグ")
-    update.set_defaults(func=cmd_update_marketplace)
-
-    verify_mp = sub.add_parser("verify-marketplace", help="marketplace.json の sha256 がビルドした zip と一致することを確認する")
-    verify_mp.add_argument("--dist", default="dist", help="build の出力先ディレクトリ")
-    verify_mp.set_defaults(func=cmd_verify_marketplace)
 
     args = parser.parse_args()
     args.func(args)

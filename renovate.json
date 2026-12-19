@@ -10,9 +10,9 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "github-readonly プラグインに同梱する github-mcp-server のバージョン",
+      "description": "各 MCP プラグインに同梱する上流のバージョン（plugins/<plugin>/versions.env の `# renovate:` コメント付きの行）",
       "managerFilePatterns": [
-        "/^plugins/github-readonly/versions\\.env$/"
+        "/^plugins/[^/]+/versions\\.env$/"
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=(?<currentValue>\\S+)"
