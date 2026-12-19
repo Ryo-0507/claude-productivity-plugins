@@ -7,27 +7,77 @@ on:
       - .github/workflows/github-readonly-*
       - .github/actions/github-readonly-*/**
       - .claude-plugin/marketplace.json
-  push:
-    branches: [main]
-    paths:
-      - plugins/github-readonly/**
-      - .github/workflows/github-readonly-*
-      - .github/actions/github-readonly-*/**
-      - .claude-plugin/marketplace.json
 
 permissions:
   contents: read
 
+concurrency:
+  group: github-readonly-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   github-readonly:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.head_ref }}
           persist-credentials: false
 
-      - name: zip をビルドし、配布してよい内容かを検証する
-        uses: ./.github/actions/github-readonly-build
+      - name: marketplace.json のタグからバージョンを決める
+        run: |
+          tag="$(python3 plugins/github-readonly/tools/build.py marketplace-tag)"
+          echo "VERSION=${tag#github-readonly-}" >> "$GITHUB_ENV"
 
-      - name: marketplace.json が指す zip の sha256 と中身を確認する
-        run: python3 plugins/github-readonly/tools/build.py verify-marketplace
+      - name: marketplace.json のバージョンで zip をビルドし、配布してよい内容かを検証する
+        uses: ./.github/actions/github-readonly-build
+        with:
+          version: ${{ env.VERSION }}
+
+      - name: marketplace.json の sha256 がビルドした zip と一致するか確かめる
+        id: current
+        run: |
+          if python3 plugins/github-readonly/tools/build.py verify-marketplace; then
+            echo "matches=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 一致しないのは PR でプラグインの中身が変わったとき。新しいバージョンでビルドし直し、sha256 を PR に書き込む
+      - name: 新しいバージョンを決める
+        if: steps.current.outputs.matches != 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          version="$(date -u +%Y.%m.%d)-${HEAD_SHA::7}"
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+          echo "TAG=github-readonly-${version}" >> "$GITHUB_ENV"
+          rm -rf dist
+
+      - name: 新しいバージョンで zip をビルドし、配布してよい内容かを検証する
+        if: steps.current.outputs.matches != 'true'
+        uses: ./.github/actions/github-readonly-build
+        with:
+          version: ${{ env.VERSION }}
+
+      - name: marketplace.json を更新して PR にコミットする
+        if: steps.current.outputs.matches != 'true'
+        env:
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          python3 plugins/github-readonly/tools/build.py update-marketplace \
+            --dist dist --repo "$GITHUB_REPOSITORY" --tag "$TAG"
+          python3 plugins/github-readonly/tools/build.py verify-marketplace
+          if [ "$SAME_REPO" != "true" ]; then
+            echo "::error::フォークからの PR には書き込めないため、marketplace.json を ${TAG} に更新してください"
+            git diff
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .claude-plugin/marketplace.json
+          git commit -m "chore(marketplace): ${TAG} の zip を登録する"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"

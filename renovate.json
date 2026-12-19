@@ -4,6 +4,9 @@
     "config:recommended"
   ],
   "semanticCommits": "enabled",
+  "gitIgnoredAuthors": [
+    "41898282+github-actions[bot]@users.noreply.github.com"
+  ],
   "customManagers": [
     {
       "customType": "regex",
@@ -24,8 +27,7 @@
       ],
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
-      "semanticCommitScope": "deps",
-      "automerge": true
+      "semanticCommitScope": "deps"
     }
   ]
 }

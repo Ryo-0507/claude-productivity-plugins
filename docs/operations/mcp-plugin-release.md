@@ -3,20 +3,26 @@
 上流の MCP サーバーを同梱して配布するプラグインに共通する、更新・リリース・配信の流れ。
 手順の詳細はワークフローとコードを正とし、ここには流れと「なぜそうしているか」だけを書く。
 
-## 1. 上流の更新を取り込む
+## 1. PR で配布物を確定させる
 
 ```mermaid
 sequenceDiagram
     participant UP as 上流の MCP サーバー<br/>公式 Release
     participant R as Renovate
     participant CK as 自動チェック
+    actor M as メンテナー
     participant MAIN as main
 
     UP->>R: 新バージョン公開（待機期間が過ぎたら検知）
     R->>CK: 同梱バージョンを上げる PR を作る
-    CK-->>R: 検証OK
-    R->>MAIN: 自動マージ
+    Note over R,CK: プラグインを直す PR を人が作ったときも同じ
+    CK->>CK: 配布物をビルドして検証
+    CK->>CK: 配布物の sha256 を marketplace.json に書き、PR にコミット
+    M->>MAIN: 確認して承認・マージ
 ```
+
+- 承認する時点で、配布する中身（sha256）が PR に書かれている。だから「承認した内容 = 配布する中身」になる
+- 上流のメジャー更新は、PR を承認する前に上流のリリースノートを確認する
 
 ## 2. リリースして配信する
 
@@ -24,26 +30,26 @@ sequenceDiagram
 sequenceDiagram
     participant MAIN as main
     participant RL as リリース<br/>ワークフロー
-    actor M as メンテナー
+    participant REL as Release
     actor U as 利用者
 
-    MAIN->>RL: plugins/<プラグイン>/ の変更
-    RL->>RL: 配布物を作って Release に公開
-    RL->>M: marketplace.json 更新 PR
-    Note over RL,M: 同じプラグインの古い更新 PR は自動で閉じる
-    M->>MAIN: 確認して承認・マージ
-    MAIN-->>U: 配信（自動更新 ON の人）
+    MAIN->>RL: マージされた
+    RL->>RL: marketplace.json のバージョンでビルドし直す
+    RL->>RL: sha256 が marketplace.json と一致するか確認
+    RL->>REL: 一致したら配布物を公開
+    U->>REL: 自動更新 ON なら、新しい配布物を取得
 ```
 
-人が判断するのは、marketplace.json 更新 PR の承認の 1 か所だけ。
-上流のメジャー更新もここで確認する（PR の差分リンクに加えて、上流のリリースノートを見る）。
+- 配布物は同じ入力から同じバイト列になるようにビルドする（ファイルの日時・並び順・権限を固定）。だから、PR でのビルドとマージ後のビルドで sha256 が一致する
+- 一致しなければ公開しない。承認した中身と違う配布物が届くことはない
+- マージから公開までの数分間は、marketplace.json が指す配布物がまだ無い。この間に更新した利用者は失敗するが、次の更新で取り直せる
 
 ## 3. 初期に設定したこと
 
-- Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にした
-- Mend Renovate の GitHub App をインストールした
 - main にルールセットを設定し、PR 経由の変更だけを許可して、Code Owners のレビューを必須にした
-- CODEOWNERS で `plugins/<プラグイン>/` だけオーナーなしにした。これで Renovate の PR は自動マージでき、marketplace.json などそれ以外の変更には承認が必要になる
+- CODEOWNERS ですべてのファイルのオーナーをメンテナーにした
+- Mend Renovate の GitHub App をインストールした
+- Renovate の `gitIgnoredAuthors` に github-actions[bot] を入れた。自動チェックが PR にコミットしても、Renovate がその PR の更新を止めないようにするため
 
 ## 4. プラグインごとに決めること
 

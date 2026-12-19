@@ -4,9 +4,9 @@
 サブコマンド:
   build               OS 別の zip を作成し、dist/ に出力する
   verify-readonly     github-mcp-server が読み取り専用ツールだけを提供することを確認する
+  marketplace-tag     marketplace.json に書かれた github-readonly のタグを出力する
   update-marketplace  marketplace.json に OS 別プラグインのエントリを書き込む
-  marketplace-pr-body marketplace.json を更新する PR の本文を出力する
-  verify-marketplace  marketplace.json が指す zip の sha256 と中身を確認する
+  verify-marketplace  marketplace.json の sha256 がビルドした zip と一致することを確認する
 
 Python の標準ライブラリだけで動作する。
 """
@@ -284,8 +284,8 @@ def cmd_update_marketplace(args: argparse.Namespace) -> None:
     MARKETPLACE_JSON.write_text(json.dumps(marketplace, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def published_tag() -> str | None:
-    """marketplace.json で現在配信している github-readonly のタグを返す。未配信なら None。"""
+def marketplace_tag() -> str | None:
+    """marketplace.json に書かれた github-readonly のタグを返す。未登録なら None。"""
     marketplace = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
     names = {p["plugin_name"] for p in PLATFORMS.values()}
     for entry in marketplace["plugins"]:
@@ -294,48 +294,22 @@ def published_tag() -> str | None:
     return None
 
 
-def cmd_marketplace_pr_body(args: argparse.Namespace) -> None:
-    builds = json.loads((Path(args.dist) / "builds.json").read_text(encoding="utf-8"))
-    release_url = f"https://github.com/{args.repo}/releases/tag/{args.tag}"
-    previous = published_tag()
-    if previous:
-        diff = f"前回配信した {previous} からのコードの差分: https://github.com/{args.repo}/compare/{previous}...{args.tag}"
-    else:
-        diff = "初回の配信です。"
-    lines = [
-        f"[{args.tag}]({release_url}) の zip を marketplace.json に登録します。",
-        "",
-        "このPRをマージすると、自動更新を ON にしている利用者に新しいバージョンが配信されます。",
-        "リリースノートはコミットメッセージから作られるため、承認する前に、次のリンクで実際のコードの差分を確認してください。",
-        "",
-        diff,
-        "",
-        "| プラグイン | zip | sha256 |",
-        "| --- | --- | --- |",
-    ]
-    for build in builds:
-        name = PLATFORMS[build["platform"]]["plugin_name"]
-        url = f"https://github.com/{args.repo}/releases/download/{args.tag}/{build['file']}"
-        lines.append(f"| `{name}` | [{build['file']}]({url}) | `{build['sha256']}` |")
-    print("\n".join(lines))
+def cmd_marketplace_tag(args: argparse.Namespace) -> None:
+    tag = marketplace_tag()
+    if tag is None:
+        raise SystemExit("marketplace.json に github-readonly のエントリがありません")
+    print(tag)
 
 
 def cmd_verify_marketplace(args: argparse.Namespace) -> None:
+    builds = json.loads((Path(args.dist) / "builds.json").read_text(encoding="utf-8"))
     marketplace = json.loads(MARKETPLACE_JSON.read_text(encoding="utf-8"))
-    names = {p["plugin_name"] for p in PLATFORMS.values()}
-    entries = [p for p in marketplace["plugins"] if p["name"] in names]
-    for entry in entries:
-        source = entry["source"]
-        data = download(source["url"])
-        actual = hashlib.sha256(data).hexdigest()
-        if actual != source["sha256"]:
-            raise SystemExit(f"{entry['name']}: sha256 が一致しません（取得値: {actual}）")
-        with zipfile.ZipFile(io.BytesIO(data)) as zf:
-            manifest = json.loads(zf.read(".claude-plugin/plugin.json"))
-        if manifest["name"] != entry["name"]:
-            raise SystemExit(f"{entry['name']}: zip 内のプラグイン名が {manifest['name']} になっています")
-        print(f"{entry['name']}: OK")
-    print(f"{len(entries)} 件のエントリを確認しました")
+    expected = {PLATFORMS[b["platform"]]["plugin_name"]: b["sha256"] for b in builds}
+    actual = {p["name"]: p["source"]["sha256"] for p in marketplace["plugins"] if p["name"] in expected}
+    mismatched = [name for name in expected if actual.get(name) != expected[name]]
+    if mismatched:
+        raise SystemExit(f"marketplace.json の sha256 がビルドした zip と一致しません: {', '.join(mismatched)}")
+    print(f"{len(expected)} 件の sha256 が一致しました")
 
 
 def main() -> None:
@@ -352,19 +326,17 @@ def main() -> None:
     verify.add_argument("--verify-attestations", action="store_true", help="github-mcp-server のビルド来歴の証明を gh で検証する")
     verify.set_defaults(func=cmd_verify_readonly)
 
+    tag = sub.add_parser("marketplace-tag", help="marketplace.json に書かれたタグを出力する")
+    tag.set_defaults(func=cmd_marketplace_tag)
+
     update = sub.add_parser("update-marketplace", help="marketplace.json を更新する")
     update.add_argument("--dist", default="dist", help="build の出力先ディレクトリ")
     update.add_argument("--repo", required=True, help="このリポジトリ（owner/repo）")
-    update.add_argument("--tag", required=True, help="zip を添付したリリースのタグ")
+    update.add_argument("--tag", required=True, help="zip を添付するリリースのタグ")
     update.set_defaults(func=cmd_update_marketplace)
 
-    pr_body = sub.add_parser("marketplace-pr-body", help="marketplace.json を更新する PR の本文を出力する")
-    pr_body.add_argument("--dist", default="dist", help="build の出力先ディレクトリ")
-    pr_body.add_argument("--repo", required=True, help="このリポジトリ（owner/repo）")
-    pr_body.add_argument("--tag", required=True, help="zip を添付したリリースのタグ")
-    pr_body.set_defaults(func=cmd_marketplace_pr_body)
-
-    verify_mp = sub.add_parser("verify-marketplace", help="marketplace.json が指す zip を確認する")
+    verify_mp = sub.add_parser("verify-marketplace", help="marketplace.json の sha256 がビルドした zip と一致することを確認する")
+    verify_mp.add_argument("--dist", default="dist", help="build の出力先ディレクトリ")
     verify_mp.set_defaults(func=cmd_verify_marketplace)
 
     args = parser.parse_args()
