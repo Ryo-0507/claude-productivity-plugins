@@ -36,9 +36,3 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 - OS 別の zip（Windows / Mac Apple Silicon / Mac Intel）
 - リポジトリに置くと全 OS 分が全員に複製されるため、Release に置く
-
-## 初期設定（コードに現れないもの）
-
-組織の非公開リポジトリを参照するには、組織のオーナーが github-mcp-server の OAuth アプリを承認する必要がある。
-承認すると組織のメンバーが `repo` スコープを渡せるようになるため、組織のセキュリティ担当と相談して判断する。
-SAML SSO を使う組織では、メンバーごとにトークンの SSO 承認も必要。
