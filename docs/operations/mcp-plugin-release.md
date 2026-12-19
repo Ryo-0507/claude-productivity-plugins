@@ -26,14 +26,7 @@ sequenceDiagram
 - 上流のメジャー更新は、PR を承認する前に上流のリリースノートを確認する
 - マージから公開までの数分間は、marketplace.json が指す配布物がまだ無い。この間に更新した利用者は失敗するが、次の更新で取り直せる
 
-## 2. 初期に設定したこと
-
-- main にルールセットを設定し、PR 経由の変更だけを許可して、Code Owners のレビューを必須にした
-- CODEOWNERS ですべてのファイルのオーナーをメンテナーにした
-- Mend Renovate の GitHub App をインストールした
-- Renovate の `gitIgnoredAuthors` に github-actions[bot] を入れた。自動チェックが PR にコミットしても、Renovate がその PR の更新を止めないようにするため
-
-## 3. プラグインを追加するときにやること
+## 2. プラグインを追加するときにやること
 
 共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`plugins/*/tools/build.py` があるディレクトリをすべてプラグインとして扱う。
 
