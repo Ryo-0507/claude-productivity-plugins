@@ -31,7 +31,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 - Skill をすり抜けて `git push` や `gh` を実行しようとしたら、実行前にブロックする
 - コマンドの書き方次第ですり抜けられるガードレールで、完全な防御ではない
 
-## リリース用スクリプト
+## ビルドと検証
 
 ### tools/build.py
 
@@ -43,7 +43,6 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ## 対象 OS
 
-- OS 別の zip を配布する
-  - Windows
-  - Mac Apple Silicon
-  - Mac Intel
+- Windows
+- Mac Apple Silicon
+- Mac Intel
