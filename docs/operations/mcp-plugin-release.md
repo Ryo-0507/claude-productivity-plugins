@@ -38,28 +38,16 @@ sequenceDiagram
 人が判断するのは、marketplace.json 更新 PR の承認の 1 か所だけ。
 上流のメジャー更新もここで確認する（PR の差分リンクに加えて、上流のリリースノートを見る）。
 
-## 3. 外すと困る仕組み
+## 3. 初期に設定したこと
 
-| 仕組み | 外すと何が起きるか |
-| --- | --- |
-| Renovate の待機期間 | 公開直後の不具合版を取り込んでしまう |
-| 自動チェック | 上流の変更で、プラグインが守るべき性質（例：読み取り専用）が崩れても気づけない |
-| Release の公開後に marketplace.json 更新 PR を作る | まだ存在しない配布物を指す状態ができる |
-| 古い更新 PR を閉じる | 古い PR を後からマージすると、配信中のバージョンが巻き戻る |
-| marketplace.json 更新 PR の承認必須 | 書き込み権限のあるトークンが漏れたとき、利用者に届く配布物を差し替えられる |
+コードに現れない設定。
 
-## 4. 初期設定（コードに現れないもの）
+- Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にした
+- Mend Renovate の GitHub App をインストールした
+- main にルールセットを設定し、PR 経由の変更だけを許可して、Code Owners のレビューを必須にした
+- CODEOWNERS で `plugins/<プラグイン>/` だけオーナーなしにした。これで Renovate の PR は自動マージでき、marketplace.json などそれ以外の変更には承認が必要になる
 
-| 設定 | 内容 |
-| --- | --- |
-| Actions による PR 作成 | Settings > Actions > General で「Allow GitHub Actions to create and approve pull requests」を有効にする |
-| Renovate | Mend Renovate の GitHub App をインストールする |
-| main の保護 | ルールセットで PR 経由の変更だけを許可し、Code Owners のレビューを必須にする |
-| CODEOWNERS | `plugins/<プラグイン>/` だけオーナーなしにする。Renovate の PR は自動マージでき、marketplace.json などそれ以外の変更は承認が必要になる |
-
-## 5. プラグインごとに決めること
-
-各プラグインの設計書に書く。
+## 4. プラグインごとに決めること
 
 - 上流の MCP サーバーと、同梱バージョンの記載場所
 - Renovate の待機期間

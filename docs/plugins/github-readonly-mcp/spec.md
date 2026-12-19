@@ -12,33 +12,30 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ## 構成
 
-```mermaid
-flowchart LR
-  subgraph PC["利用者の PC（Claude Code）"]
-    Skill["Skill<br/>GitHub 参照は MCP を使うよう指示"]
-    Hooks["hooks<br/>git push / gh をブロック"]
-    MCP["github-mcp-server<br/>読み取り専用モード"]
-  end
-  MCP -- "OAuth（ブラウザでログイン）" --> GitHub[(GitHub)]
-  Hooks -. "迂回経路を遮断" .-> GitHub
-```
-
-書き込みは 2 段構えで防ぐ。
-
-- **主な防御**：github-mcp-server の `--read-only`。書き込み用のツールがそもそも提供されない
-- **補助**：hooks。コマンドの書き方次第ですり抜けられるガードレールで、完全な防御ではない
-
-OAuth の `repo` スコープは読み書きが一体なので、トークンの権限では書き込みを止められない。だからこの 2 つで止めている。
+- **認証**：github-mcp-server に組み込まれた OAuth で、初回にブラウザからログインする。PAT は使わない
+- **github-mcp-server**：`--read-only` で起動し、書き込み用のツールをそもそも提供しない（主な防御）
+  - OAuth の `repo` スコープは読み書きが一体なので、トークンの権限では書き込みを止められない
+- **Skill**：GitHub の参照には github-mcp-server を使い、`git push`・`gh`・`curl` などで直接アクセスしないよう Claude に指示する。書き込みを頼まれたら断らせる
+- **hooks**：Skill をすり抜けて `git push` や `gh` を実行しようとしたら、実行前にブロックする（補助のガードレールで、コマンドの書き方次第ですり抜けられる）
 
 ## リリース運用での固有の値
 
-| 項目 | 値 |
-| --- | --- |
-| 上流の MCP サーバー | github/github-mcp-server |
-| 同梱バージョンの記載場所 | `plugins/github-readonly/versions.env` |
-| 待機期間 | 3 日 |
-| 自動チェック | 公式のチェックサムとビルド来歴の証明（attestation）の検証、読み取り専用モードで書き込みツールが 0 個であること |
-| 配布物 | OS 別の zip（Windows / Mac Apple Silicon / Mac Intel）。リポジトリに置くと全 OS 分が全員に複製されるため、Release に置く |
+### 上流の MCP サーバー
+
+- [github/github-mcp-server](https://github.com/github/github-mcp-server)
+- 同梱バージョンの記載場所：`plugins/github-readonly/versions.env`
+- 待機期間：3 日
+
+### 自動チェック
+
+- 公式のチェックサムとの照合
+- ビルド来歴の証明（attestation）の検証
+- 読み取り専用モードで、書き込み用のツールが 0 個であること
+
+### 配布物
+
+- OS 別の zip（Windows / Mac Apple Silicon / Mac Intel）
+- リポジトリに置くと全 OS 分が全員に複製されるため、Release に置く
 
 ## 初期設定（コードに現れないもの）
 

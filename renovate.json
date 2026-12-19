@@ -18,7 +18,7 @@
   ],
   "packageRules": [
     {
-      "description": "github-mcp-server は公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式で自動マージする。配信前に marketplace.json 更新 PR の承認があるため、メジャー更新も自動マージする",
+      "description": "github-mcp-server は公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
       "matchDepNames": [
         "github/github-mcp-server"
       ],
