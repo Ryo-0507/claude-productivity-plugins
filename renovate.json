@@ -18,24 +18,14 @@
   ],
   "packageRules": [
     {
-      "description": "github-mcp-server は公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
+      "description": "github-mcp-server は公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式で自動マージする。配信前に marketplace.json 更新 PR の承認があるため、メジャー更新も自動マージする",
       "matchDepNames": [
         "github/github-mcp-server"
       ],
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
-      "semanticCommitScope": "deps"
-    },
-    {
-      "matchDepNames": [
-        "github/github-mcp-server"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true,
-      "description": "github-mcp-server のマイナー・パッチの更新は自動マージする"
+      "semanticCommitScope": "deps",
+      "automerge": true
     }
   ]
 }
