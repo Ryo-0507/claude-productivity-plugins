@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 
 
-class IMcpServerReleaseClient(ABC):
+class McpServerReleaseClient(ABC):
     """同梱する MCP サーバーの公式リリース。取得したファイルはすべて検証してから返す。"""
 
     @abstractmethod

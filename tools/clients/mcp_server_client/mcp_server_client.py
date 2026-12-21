@@ -6,7 +6,7 @@ from pathlib import Path
 from mcp.types import Tool
 
 
-class IMcpServerClient(ABC):
+class McpServerClient(ABC):
     """MCP サーバーを起動して、提供されるものを取得する。"""
 
     @abstractmethod

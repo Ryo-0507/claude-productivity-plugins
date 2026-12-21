@@ -7,10 +7,10 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.types import PaginatedRequestParams, Tool
 
-from clients.mcp_server_client.i_mcp_server_client import IMcpServerClient
+from clients.mcp_server_client.mcp_server_client import McpServerClient
 
 
-class StdioMcpServerClient(IMcpServerClient):
+class StdioMcpServerClient(McpServerClient):
     """MCP サーバーを stdio で起動して、提供されるものを取得する。"""
 
     def list_tools(self, executable: Path, args: list[str], env: dict[str, str]) -> list[Tool]:

@@ -7,7 +7,7 @@ from entities.plugin_build import PluginBuild
 from entities.plugin_file import PluginFile
 
 
-class IPluginZipRepository(ABC):
+class PluginZipRepository(ABC):
     """配布するプラグインの zip。"""
 
     @abstractmethod

@@ -5,10 +5,10 @@ from pathlib import Path
 from typing import Any
 
 from entities.plugin_build import PluginBuild
-from repositories.marketplace_repository.i_marketplace_repository import IMarketplaceRepository
+from repositories.marketplace_repository.marketplace_repository import MarketplaceRepository
 
 
-class MarketplaceJsonRepository(IMarketplaceRepository):
+class JsonMarketplaceRepository(MarketplaceRepository):
     """marketplace.json。書き換えていないエントリはそのまま保存する。"""
 
     def __init__(self, path: Path):

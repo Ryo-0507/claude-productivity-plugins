@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 
-class IReleaseClient(ABC):
+class ReleaseClient(ABC):
     """配布物の zip を置くリリース。タグごとに 1 つ作る。"""
 
     @abstractmethod

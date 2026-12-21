@@ -3,13 +3,13 @@
 from pathlib import Path
 
 from entities.plugin_build import PluginBuild
-from plugins.packagers.plugin_packager.i_plugin_packager import IPluginPackager
+from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
 
 
 class PluginPackagingService:
     """全プラグインの packager を呼び、zip を作る。"""
 
-    def __init__(self, packagers: list[IPluginPackager], out_dir: Path):
+    def __init__(self, packagers: list[PluginPackager], out_dir: Path):
         """使う packager と zip の出力先を指定する。
 
         Args:

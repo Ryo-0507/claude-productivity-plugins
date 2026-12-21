@@ -27,13 +27,13 @@ sequenceDiagram
 共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`tools/cli/marketplace_cli.py` の `packagers()` で組み立てた packager をすべてプラグインとして扱う。
 配布する中身は `plugins/<プラグイン>/` に置く。
 
-- `tools/plugins/packagers/plugin_packager/<プラグイン>_packager.py` に、同じディレクトリの `i_plugin_packager.py` にある `IPluginPackager` を実装したクラスを 1 つ作る
+- `tools/plugins/packagers/plugin_packager/<プラグイン>_packager.py` に、同じディレクトリの `plugin_packager.py` にある `PluginPackager` を実装したクラスを 1 つ作る
   - 使う client や repository は、interface の型でコンストラクタから受け取る
   - `package(out_dir)` で、上流の実行ファイルを検証してから配布物の zip を作り、`PluginBuild` のリストを返す
-  - zip は `IPluginZipRepository` の `save` で保存する
+  - zip は `PluginZipRepository` の `save` で保存する
     - 同じ入力から同じ zip になるよう、ファイルの日時・並び順・権限を固定して書き出す
     - `plugin.json` は `version` を書かずに自動で加わる
-  - 上流のリリースの取得は `IMcpServerReleaseClient` を、MCP サーバーのツール一覧の取得は `IMcpServerClient` を使う
+  - 上流のリリースの取得は `McpServerReleaseClient` を、MCP サーバーのツール一覧の取得は `McpServerClient` を使う
 - `tools/cli/marketplace_cli.py` の `packagers()` で、作った packager に実装を渡して組み立て、リストに加える
 - 同梱する上流のバージョンを `tools/plugins/versions/<プラグイン>.env` に書く
   - 直前の行に `# renovate: datasource=... depName=...` を付ける
@@ -45,7 +45,7 @@ sequenceDiagram
 
 services 以外は、interface と実装クラスを組にする。
 役割のディレクトリ（クラス名の最後の単語を複数形にしたもの）の中に interface ごとのディレクトリを切り、interface とその実装クラスだけを置く。
-ファイル名はクラス名を snake_case にしたものにする。interface は名前を `I` で始めるので、ファイル名は `i_` で始まる（`IPluginPackager` → `i_plugin_packager.py`）。
+interface は役割の名前（ディレクトリ名と同じ。例：`MarketplaceRepository`）にし、実装は何で実現するかを前に付けた名前（例：`JsonMarketplaceRepository`）にする。ファイル名はクラス名を snake_case にしたものにする。
 実装は `tools/cli/` で組み立てて（手動 DI）、service やほかの実装には interface の型で渡す。
 
 | ディレクトリ | 置くもの |

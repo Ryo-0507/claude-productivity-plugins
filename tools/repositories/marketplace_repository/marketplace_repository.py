@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 from entities.plugin_build import PluginBuild
 
 
-class IMarketplaceRepository(ABC):
+class MarketplaceRepository(ABC):
     """マーケットプレイスのエントリ。プラグイン 1 つにつき 1 件。"""
 
     @abstractmethod

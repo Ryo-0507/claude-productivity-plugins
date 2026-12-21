@@ -2,17 +2,17 @@
 
 from collections.abc import Iterable
 
-from clients.release_client.i_release_client import IReleaseClient
+from clients.release_client.release_client import ReleaseClient
 from entities.plugin_build import PluginBuild
-from repositories.marketplace_repository.i_marketplace_repository import IMarketplaceRepository
+from repositories.marketplace_repository.marketplace_repository import MarketplaceRepository
 from services.plugin_packaging_service import PluginPackagingService
 
 
 class MarketplaceService:
     """ビルドした zip とマーケットプレイスのエントリを照合し、エントリの更新やリリースの公開を行う。"""
 
-    def __init__(self, packaging: PluginPackagingService, marketplace: IMarketplaceRepository,
-                 releases: IReleaseClient):
+    def __init__(self, packaging: PluginPackagingService, marketplace: MarketplaceRepository,
+                 releases: ReleaseClient):
         """使う部品を指定する。
 
         Args:

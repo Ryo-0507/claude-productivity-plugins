@@ -10,8 +10,8 @@ from clients.mcp_server_client.stdio_mcp_server_client import StdioMcpServerClie
 from clients.mcp_server_release_client.github_mcp_server_release_client import GithubMcpServerReleaseClient
 from clients.release_client.github_releases_client import GithubReleasesClient
 from plugins.packagers.plugin_packager.github_readonly_packager import GithubReadonlyPackager
-from plugins.packagers.plugin_packager.i_plugin_packager import IPluginPackager
-from repositories.marketplace_repository.marketplace_json_repository import MarketplaceJsonRepository
+from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
+from repositories.marketplace_repository.json_marketplace_repository import JsonMarketplaceRepository
 from repositories.plugin_zip_repository.reproducible_plugin_zip_repository import ReproduciblePluginZipRepository
 from services.marketplace_service import MarketplaceService
 from services.plugin_packaging_service import PluginPackagingService
@@ -19,7 +19,7 @@ from services.plugin_packaging_service import PluginPackagingService
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def packagers(verify_attestations: bool) -> list[IPluginPackager]:
+def packagers(verify_attestations: bool) -> list[PluginPackager]:
     """配布する全プラグインの packager を組み立てる。プラグインを追加したらここにも加える。
 
     Args:
@@ -57,7 +57,7 @@ def marketplace_service(repo: str) -> MarketplaceService:
         組み立てた service。
     """
     return MarketplaceService(packaging_service(verify_attestations=True),
-                              MarketplaceJsonRepository(REPO_ROOT / ".claude-plugin" / "marketplace.json"),
+                              JsonMarketplaceRepository(REPO_ROOT / ".claude-plugin" / "marketplace.json"),
                               GithubReleasesClient(repo))
 
 

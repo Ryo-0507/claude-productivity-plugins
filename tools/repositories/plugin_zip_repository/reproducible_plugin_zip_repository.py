@@ -6,7 +6,7 @@ from pathlib import Path
 
 from entities.plugin_build import PluginBuild
 from entities.plugin_file import PluginFile
-from repositories.plugin_zip_repository.i_plugin_zip_repository import IPluginZipRepository
+from repositories.plugin_zip_repository.plugin_zip_repository import PluginZipRepository
 
 # リリース時にビルドし直した zip の sha256 を、PR で承認した値と照合するため
 FIXED_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
@@ -14,7 +14,7 @@ FIXED_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ZIP_CREATED_ON_UNIX = 3
 
 
-class ReproduciblePluginZipRepository(IPluginZipRepository):
+class ReproduciblePluginZipRepository(PluginZipRepository):
     """ファイルの日時・並び順・権限を固定して、同じ入力から同じバイト列になる zip を保存する。"""
 
     def save(self, path: Path, name: str, description: str, files: dict[str, PluginFile]) -> PluginBuild:

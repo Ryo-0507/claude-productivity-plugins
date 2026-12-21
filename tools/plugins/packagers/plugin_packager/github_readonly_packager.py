@@ -4,13 +4,13 @@ import os
 import tempfile
 from pathlib import Path
 
-from clients.mcp_server_client.i_mcp_server_client import IMcpServerClient
-from clients.mcp_server_release_client.i_mcp_server_release_client import IMcpServerReleaseClient
+from clients.mcp_server_client.mcp_server_client import McpServerClient
+from clients.mcp_server_release_client.mcp_server_release_client import McpServerReleaseClient
 from entities.platform import Platform
 from entities.plugin_build import PluginBuild
 from entities.plugin_file import PluginFile
-from plugins.packagers.plugin_packager.i_plugin_packager import IPluginPackager
-from repositories.plugin_zip_repository.i_plugin_zip_repository import IPluginZipRepository
+from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
+from repositories.plugin_zip_repository.plugin_zip_repository import PluginZipRepository
 
 BUNDLED_SOURCE_DIRS = ("skills", "hooks")
 
@@ -54,11 +54,11 @@ CI_RUNNER_ARCHIVE = "github-mcp-server_Linux_x86_64.tar.gz"
 CI_RUNNER_EXECUTABLE = "github-mcp-server"
 
 
-class GithubReadonlyPackager(IPluginPackager):
+class GithubReadonlyPackager(PluginPackager):
     """github-readonly プラグインの OS 別 zip を作る。"""
 
-    def __init__(self, release_client: IMcpServerReleaseClient, mcp_server_client: IMcpServerClient,
-                 zip_repository: IPluginZipRepository, repo_root: Path):
+    def __init__(self, release_client: McpServerReleaseClient, mcp_server_client: McpServerClient,
+                 zip_repository: PluginZipRepository, repo_root: Path):
         """使う部品と、ビルドに使うファイルの場所を指定する。
 
         Args:

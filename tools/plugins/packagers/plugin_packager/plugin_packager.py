@@ -6,7 +6,7 @@ from pathlib import Path
 from entities.plugin_build import PluginBuild
 
 
-class IPluginPackager(ABC):
+class PluginPackager(ABC):
     """プラグインの配布物の zip を作る。実装はこのファイルと同じディレクトリに、プラグインごとに 1 つ置く。"""
 
     @abstractmethod

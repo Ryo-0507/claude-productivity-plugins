@@ -9,7 +9,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from clients.mcp_server_release_client.i_mcp_server_release_client import IMcpServerReleaseClient
+from clients.mcp_server_release_client.mcp_server_release_client import McpServerReleaseClient
 
 
 def sha256(data: bytes) -> str:
@@ -24,7 +24,7 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-class GithubMcpServerReleaseClient(IMcpServerReleaseClient):
+class GithubMcpServerReleaseClient(McpServerReleaseClient):
     """github-mcp-server の公式リリース。取得したアーカイブはすべて検証してから返す。"""
 
     REPO = "github/github-mcp-server"
