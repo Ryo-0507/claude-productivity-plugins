@@ -24,17 +24,35 @@ sequenceDiagram
 
 ## 2. プラグインを追加するときにやること
 
-共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`tools/plugins/*/build.py` があるディレクトリをすべてプラグインとして扱う。
-配布する中身は `plugins/<プラグイン>/` に、ビルドに使うものは `tools/plugins/<プラグイン>/` に、同じディレクトリ名で置く。
+共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`tools/cli/marketplace_cli.py` の `packagers()` で組み立てた packager をすべてプラグインとして扱う。
+配布する中身は `plugins/<プラグイン>/` に置く。
 
-- `tools/plugins/<プラグイン>/build.py` に、`tools/interfaces/plugin_builder.py` の `IPluginBuilder` を実装したクラスを 1 つ作る
-  - 引数なしでインスタンスを作れるようにする（`tools/marketplace.py` が引数なしで作り、`build(out_dir, verify_attestations)` を呼ぶ）
-  - 上流の実行ファイルを検証してから、配布物の zip を作る
-  - zip は `tools/plugin_zip.py` の `write_plugin_zip` で書き出し、返ってきた `PluginBuild` のリストを返す
+- `tools/plugins/packagers/plugin_packager/<プラグイン>_packager.py` に、同じディレクトリの `plugin_packager.py` にある `IPluginPackager` を実装したクラスを 1 つ作る
+  - 使う client や repository は、interface の型でコンストラクタから受け取る
+  - `package(out_dir)` で、上流の実行ファイルを検証してから配布物の zip を作り、`PluginBuild` のリストを返す
+  - zip は `IPluginZipRepository` の `save` で保存する
     - 同じ入力から同じ zip になるよう、ファイルの日時・並び順・権限を固定して書き出す
     - `plugin.json` は `version` を書かずに自動で加わる
-- 同梱する上流のバージョンを `tools/plugins/<プラグイン>/versions.env` に書く
+  - 上流のリリースの取得は `IMcpServerReleaseClient` を、MCP サーバーのツール一覧の取得は `IMcpServerClient` を使う
+- `tools/cli/marketplace_cli.py` の `packagers()` で、作った packager に実装を渡して組み立て、リストに加える
+- 同梱する上流のバージョンを `tools/plugins/versions/<プラグイン>.env` に書く
   - 直前の行に `# renovate: datasource=... depName=...` を付ける
 - `renovate.json` の `packageRules` に、上流の待機期間（`minimumReleaseAge`）を追加する
 - `docs/plugins/` に、上流の MCP サーバー・自動チェックで確認すること・配布物の単位を書く
-- 手元で `python3 tools/marketplace.py build --skip-attestations` を実行し、ビルドできることを確かめる（先に `pip install -r requirements.txt`）
+- 手元で `tools` ディレクトリに移り、`python3 -m cli.marketplace_cli build --skip-attestations` を実行して、ビルドできることを確かめる（先に `pip install -r requirements.txt`）
+
+## 3. tools のディレクトリ構成
+
+services 以外は、interface と実装クラスを組にする。
+役割のディレクトリ（クラス名の最後の単語を複数形にしたもの）の中に interface ごとのディレクトリを切り、interface とその実装クラスだけを置く。
+実装は `tools/cli/` で組み立てて（手動 DI）、service やほかの実装には interface の型で渡す。
+
+| ディレクトリ | 置くもの |
+|---|---|
+| `tools/entities/` | データの入れ物（`PluginBuild`, `PluginFile`, `Platform`） |
+| `tools/services/` | 〜Service。処理の流れを書き、client・repository・packager を interface 越しに使う。interface は作らない |
+| `tools/repositories/<interface>/` | 〜Repository。自分たちのデータの読み書き（`marketplace.json`、配布する zip） |
+| `tools/clients/<interface>/` | 〜Client。外の仕組み（GitHub Release、上流のリリース、MCP サーバー）とのやり取り |
+| `tools/plugins/packagers/<interface>/` | 〜Packager。プラグインを 1 つ足すと 1 つ増える |
+| `tools/plugins/versions/` | 同梱する上流のバージョン。プラグインごとに 1 ファイル |
+| `tools/cli/` | 〜Cli。引数を読み、実装を組み立てて service に渡す |

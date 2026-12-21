@@ -37,7 +37,8 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 各プラグインをビルドし、中身が変わったプラグインを新しいバージョンに向ける
-        run: python3 tools/marketplace.py update --repo "$GITHUB_REPOSITORY"
+        working-directory: tools
+        run: python3 -m cli.marketplace_cli update --repo "$GITHUB_REPOSITORY"
 
       - name: marketplace.json の変更を PR にコミットする
         env:

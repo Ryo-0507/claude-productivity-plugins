@@ -36,4 +36,5 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 全プラグインをビルドし直し、未公開のバージョンを GitHub Release に公開する
-        run: python3 tools/marketplace.py release --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+        working-directory: tools
+        run: python3 -m cli.marketplace_cli release --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"

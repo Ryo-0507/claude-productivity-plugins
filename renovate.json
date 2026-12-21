@@ -8,8 +8,8 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "各 MCP プラグインに同梱する上流のバージョン（tools/plugins/<plugin>/versions.env の `# renovate:` コメント付きの行）",
-      "managerFilePatterns": ["/^tools/plugins/[^/]+/versions\\.env$/"],
+      "description": "各 MCP プラグインに同梱する上流のバージョン（tools/plugins/versions/<plugin>.env の `# renovate:` コメント付きの行）",
+      "managerFilePatterns": ["/^tools/plugins/versions/[^/]+\\.env$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=(?<currentValue>\\S+)"
       ]
