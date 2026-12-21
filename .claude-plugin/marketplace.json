@@ -9,6 +9,7 @@
   "plugins": [
     {
       "name": "github-readonly-windows",
+      "version": "github-readonly-2026.12.19-fb5e417",
       "description": "【Windows用】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
       "source": {
         "source": "archive",
@@ -18,6 +19,7 @@
     },
     {
       "name": "github-readonly-mac-apple-silicon",
+      "version": "github-readonly-2026.12.19-fb5e417",
       "description": "【Mac・Appleシリコン用（「このMacについて」に「チップ」と表示される方）】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
       "source": {
         "source": "archive",
@@ -27,6 +29,7 @@
     },
     {
       "name": "github-readonly-mac-intel",
+      "version": "github-readonly-2026.12.19-fb5e417",
       "description": "【Mac・Intel用（「このMacについて」に「プロセッサ」と表示される方）】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
       "source": {
         "source": "archive",

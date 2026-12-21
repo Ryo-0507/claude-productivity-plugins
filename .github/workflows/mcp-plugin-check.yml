@@ -6,6 +6,7 @@ on:
       - plugins/**
       - tools/**
       - .claude-plugin/marketplace.json
+      - requirements.txt
       - .github/workflows/mcp-plugin-*
 
 permissions:
@@ -28,26 +29,15 @@ jobs:
           ref: ${{ github.head_ref }}
           persist-credentials: false
 
-      # 配信中のバージョンでビルドして sha256 が一致すれば、そのプラグインは変わっていない。
-      # 一致しない（または未登録の）プラグインだけ、新しいバージョンでビルドして marketplace.json に書く
-      - name: 各プラグインをビルドして検証し、marketplace.json の sha256 をそろえる
-        env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          new_version="$(date -u +%Y.%m.%d)-${HEAD_SHA::7}"
-          for build in plugins/*/tools/build.py; do
-            plugin="$(basename "$(dirname "$(dirname "$build")")")"
-            tag="$(python3 tools/marketplace.py tag --plugin "$plugin")"
-            if [ -n "$tag" ]; then
-              python3 "$build" build --out "dist/current/${plugin}" --version "${tag#"${plugin}-"}"
-              if python3 tools/marketplace.py verify --dist "dist/current/${plugin}"; then
-                continue
-              fi
-            fi
-            python3 "$build" build --out "dist/new/${plugin}" --version "$new_version"
-            python3 tools/marketplace.py update --dist "dist/new/${plugin}" --repo "$GITHUB_REPOSITORY" --tag "${plugin}-${new_version}"
-            python3 tools/marketplace.py verify --dist "dist/new/${plugin}"
-          done
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: ビルドに使うライブラリをインストールする
+        run: pip install -r requirements.txt
+
+      - name: 各プラグインをビルドし、中身が変わったプラグインを新しいバージョンに向ける
+        run: python3 tools/marketplace.py update --repo "$GITHUB_REPOSITORY"
 
       - name: marketplace.json の変更を PR にコミットする
         env:
