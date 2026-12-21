@@ -9,32 +9,32 @@
   "plugins": [
     {
       "name": "github-readonly-windows",
-      "version": "github-readonly-2026.12.19-fb5e417",
-      "description": "【Windows用】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
+      "version": "2026.12.22-0202",
+      "description": "【Windows用】GitHubのリポジトリを読み取り専用で参照する。",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/github-readonly-2026.12.19-fb5e417/github-readonly-windows.zip",
-        "sha256": "ff3ad46564a4ee685fce41d858f2c40631d1d15cd3786471ae96d1b13824c91f"
+        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.22-0202/github-readonly-windows.zip",
+        "sha256": "5417eef08019179e66ae4f070b9f8daf5391357695d6971ba4dd01b6d8e235aa"
       }
     },
     {
       "name": "github-readonly-mac-apple-silicon",
-      "version": "github-readonly-2026.12.19-fb5e417",
-      "description": "【Mac・Appleシリコン用（「このMacについて」に「チップ」と表示される方）】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
+      "version": "2026.12.22-0202",
+      "description": "【Mac・Appleシリコン用】GitHubのリポジトリを読み取り専用で参照する。",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/github-readonly-2026.12.19-fb5e417/github-readonly-mac-apple-silicon.zip",
-        "sha256": "e6abed05ce95da9f403c41c03ef3274f811781e93b797243c1af0d037e876186"
+        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.22-0202/github-readonly-mac-apple-silicon.zip",
+        "sha256": "bf531c9d6e19fb4450a7978f26b750a21b380d721922b2494f7aae44750913f4"
       }
     },
     {
       "name": "github-readonly-mac-intel",
-      "version": "github-readonly-2026.12.19-fb5e417",
-      "description": "【Mac・Intel用（「このMacについて」に「プロセッサ」と表示される方）】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
+      "version": "2026.12.22-0202",
+      "description": "【Mac・Intel用】GitHubのリポジトリを読み取り専用で参照する。",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/github-readonly-2026.12.19-fb5e417/github-readonly-mac-intel.zip",
-        "sha256": "5c9beadf7bea84cbb73828195b0bb8cdd9e5358c1176f9509d9bad5d007ec898"
+        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.22-0202/github-readonly-mac-intel.zip",
+        "sha256": "797064f141dd814c23314b456ef0f6018012bf05655fec1ce96ab4f903d7a765"
       }
     }
   ]
