@@ -8,7 +8,10 @@ from clients.release_client.release_client import ReleaseClient
 
 
 class GithubReleasesClient(ReleaseClient):
-    """リポジトリの GitHub Release。gh コマンドで操作する。"""
+    """リポジトリの GitHub Release。gh コマンドで操作する。
+
+    タグは JST の現在日時から YYYY.MM.DD-HHMM 形式で作る。公開済みかの確認で 404 以外のエラーが返ると終了する。
+    """
 
     TAG_TIMEZONE = timezone(timedelta(hours=9))
 
@@ -21,34 +24,12 @@ class GithubReleasesClient(ReleaseClient):
         self.repo = repo
 
     def new_tag(self) -> str:
-        """現在の JST の日時からタグを作る。
-
-        Returns:
-            YYYY.MM.DD-HHMM 形式のタグ。
-        """
         return datetime.now(self.TAG_TIMEZONE).strftime("%Y.%m.%d-%H%M")
 
     def asset_url(self, tag: str, zip_path: Path) -> str:
-        """リリースに添付した zip のダウンロード URL を返す。
-
-        Args:
-            tag: リリースのタグ。
-            zip_path: 添付する zip。ファイル名だけを使う。
-
-        Returns:
-            ダウンロード URL。
-        """
         return f"https://github.com/{self.repo}/releases/download/{tag}/{zip_path.name}"
 
     def exists(self, tag: str) -> bool:
-        """リリースが公開済みかどうかを返す。404 以外のエラーでは終了する。
-
-        Args:
-            tag: リリースのタグ。
-
-        Returns:
-            公開済みなら True。
-        """
         result = subprocess.run(["gh", "api", f"repos/{self.repo}/releases/tags/{tag}", "--silent"],
                                 capture_output=True, text=True)
         if result.returncode == 0:
@@ -58,12 +39,5 @@ class GithubReleasesClient(ReleaseClient):
         raise SystemExit(f"{tag} のリリースを確認できませんでした: {result.stderr.strip()}")
 
     def create(self, tag: str, target: str, zip_paths: list[Path]) -> None:
-        """リリースを作成し、zip を添付する。
-
-        Args:
-            tag: リリースのタグ。
-            target: タグを付けるコミット。
-            zip_paths: 添付する zip。
-        """
         subprocess.run(["gh", "release", "create", tag, *map(str, zip_paths), "--repo", self.repo,
                         "--target", target, "--title", tag, "--generate-notes"], check=True)

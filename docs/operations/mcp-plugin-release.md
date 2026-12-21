@@ -47,6 +47,7 @@ services 以外は、interface と実装クラスを組にする。
 役割のディレクトリ（クラス名の最後の単語を複数形にしたもの）の中に interface ごとのディレクトリを切り、interface とその実装クラスだけを置く。
 interface は役割の名前（ディレクトリ名と同じ。例：`MarketplaceRepository`）にし、実装は何で実現するかを前に付けた名前（例：`JsonMarketplaceRepository`）にする。ファイル名はクラス名を snake_case にしたものにする。
 実装は `tools/cli/` で組み立てて（手動 DI）、service やほかの実装には interface の型で渡す。
+docstring は interface のクラスとメソッドに書く。実装のクラスには、何で実現するかと実装に固有の振る舞いだけを書き、interface のメソッドを実装したところには書かない。実装の `__init__`・private メソッド・モジュールの関数には書く。
 
 | ディレクトリ | 置くもの |
 |---|---|

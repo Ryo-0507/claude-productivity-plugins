@@ -25,7 +25,11 @@ def sha256(data: bytes) -> str:
 
 
 class GithubMcpServerReleaseClient(McpServerReleaseClient):
-    """github-mcp-server の公式リリース。取得したアーカイブはすべて検証してから返す。"""
+    """github-mcp-server の公式リリース。
+
+    アーカイブは公式のチェックサムと照合し、指定があればビルド来歴の証明（gh attestation）も検証してから返す。
+    同梱ライブラリのライセンスは、リリースのタグを git で取得する。
+    """
 
     REPO = "github/github-mcp-server"
     SIGNER_WORKFLOW = f"{REPO}/.github/workflows/goreleaser.yml"
@@ -40,15 +44,6 @@ class GithubMcpServerReleaseClient(McpServerReleaseClient):
         self._checksums: dict[str, dict[str, str]] = {}
 
     def fetch_archive(self, version: str, archive_name: str) -> dict[str, bytes]:
-        """アーカイブを取得し、チェックサムとビルド来歴を検証して展開する。
-
-        Args:
-            version: リリースのタグ（例: v1.2.3）。
-            archive_name: リリースに添付されたアーカイブのファイル名。
-
-        Returns:
-            {ファイル名: 中身}。ディレクトリ階層は捨てる。
-        """
         data = self._download(version, archive_name)
         actual = sha256(data)
         if self._official_checksums(version).get(archive_name) != actual:
@@ -58,14 +53,6 @@ class GithubMcpServerReleaseClient(McpServerReleaseClient):
         return self._extract_flat(archive_name, data)
 
     def fetch_third_party_licenses(self, version: str) -> dict[str, bytes]:
-        """同梱ライブラリのライセンス一式を、リリースのタグから取得する。
-
-        Args:
-            version: リリースのタグ（例: v1.2.3）。
-
-        Returns:
-            {リポジトリ内のパス: 中身}。
-        """
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "repo"
             subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1",

@@ -14,16 +14,6 @@ class StdioMcpServerClient(McpServerClient):
     """MCP サーバーを stdio で起動して、提供されるものを取得する。"""
 
     def list_tools(self, executable: Path, args: list[str], env: dict[str, str]) -> list[Tool]:
-        """MCP サーバーを起動し、提供されるツールをすべて取得する。
-
-        Args:
-            executable: MCP サーバーの実行ファイル。
-            args: 起動時の引数。
-            env: 起動時の環境変数。
-
-        Returns:
-            ツールの一覧。
-        """
         server = StdioServerParameters(command=str(executable), args=args, env=env)
         return asyncio.run(self._list_all_tools(server))
 

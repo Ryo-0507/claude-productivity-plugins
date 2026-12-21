@@ -55,7 +55,10 @@ CI_RUNNER_EXECUTABLE = "github-mcp-server"
 
 
 class GithubReadonlyPackager(PluginPackager):
-    """github-readonly プラグインの OS 別 zip を作る。"""
+    """github-readonly プラグインの OS 別 zip を作る。
+
+    先に CI ランナー用の github-mcp-server を起動し、提供されるツールがすべて読み取り専用であることを確かめる。
+    """
 
     def __init__(self, release_client: McpServerReleaseClient, mcp_server_client: McpServerClient,
                  zip_repository: PluginZipRepository, repo_root: Path):
@@ -75,14 +78,6 @@ class GithubReadonlyPackager(PluginPackager):
         self.versions_file = repo_root / "tools" / "plugins" / "versions" / "github_readonly.env"
 
     def package(self, out_dir: Path) -> list[PluginBuild]:
-        """github-mcp-server を検証し、OS 別の zip を作る。
-
-        Args:
-            out_dir: zip の出力先ディレクトリ。
-
-        Returns:
-            OS ごとのビルド結果。
-        """
         version = self._read_pinned_version()
         ci_runner_archive = self.release_client.fetch_archive(version, CI_RUNNER_ARCHIVE)
         self._verify_all_tools_readonly(ci_runner_archive[CI_RUNNER_EXECUTABLE])
