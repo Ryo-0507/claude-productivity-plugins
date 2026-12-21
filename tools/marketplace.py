@@ -2,15 +2,12 @@
 """MCP プラグインをビルドし、marketplace.json の更新と GitHub Release の公開を行う。"""
 
 import argparse
-import importlib.util
-import inspect
 import json
+import runpy
 import subprocess
-import sys
 from collections.abc import Iterable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 from entities.plugin_build import PluginBuild
@@ -23,15 +20,17 @@ class PluginBuilders:
     """tools/plugins/<プラグイン>/build.py にある IPluginBuilder の実装。"""
 
     def __init__(self, repo_root: Path):
-        """ビルドするリポジトリを指定する。
+        """build.py をすべて実行し、IPluginBuilder の実装を registry に登録させる。
 
         Args:
             repo_root: リポジトリのルート。
         """
         self.repo_root = repo_root
+        for build_script in sorted((repo_root / "tools" / "plugins").glob("*/build.py")):
+            runpy.run_path(str(build_script))
 
     def build_all(self, verify_attestations: bool = True) -> dict[str, PluginBuild]:
-        """IPluginBuilder をすべて呼び、dist/<プラグイン> に zip を作る。
+        """IPluginBuilder の実装をすべて呼び、dist に zip を作る。
 
         Args:
             verify_attestations: ビルド来歴の証明も検証するかどうか。
@@ -40,51 +39,10 @@ class PluginBuilders:
             {プラグイン名: PluginBuild}。
         """
         builds: dict[str, PluginBuild] = {}
-        for build_script in sorted((self.repo_root / "tools" / "plugins").glob("*/build.py")):
-            plugin = build_script.parent.name
-            builder: IPluginBuilder = self.__load_builder(build_script)
-            for build in builder.build(self.repo_root / "dist" / plugin, verify_attestations):
+        for builder in IPluginBuilder.registry:
+            for build in builder().build(self.repo_root / "dist", verify_attestations):
                 builds[build.name] = build
         return builds
-
-    @classmethod
-    def __load_builder(cls, path: Path) -> IPluginBuilder:
-        """build.py に実装された IPluginBuilder を 1 つ見つけ、インスタンスを作る。
-
-        Args:
-            path: build.py のパス。
-
-        Returns:
-            引数なしで作った IPluginBuilder の実装。
-        """
-        module = cls.__load_module(path)
-        implementations = [
-            obj for obj in vars(module).values()
-            if inspect.isclass(obj) and issubclass(obj, IPluginBuilder)
-            and obj.__module__ == module.__name__ and not inspect.isabstract(obj)
-        ]
-        if len(implementations) != 1:
-            raise SystemExit(f"{path} には IPluginBuilder の実装をちょうど 1 つ置いてください（{len(implementations)} 個）")
-        return implementations[0]()
-
-    @staticmethod
-    def __load_module(path: Path) -> ModuleType:
-        """Python ファイルをモジュールとして読み込む。
-
-        Args:
-            path: 読み込むファイル。
-
-        Returns:
-            読み込んだモジュール。
-        """
-        name = f"{path.parent.name}_{path.stem}"
-        spec = importlib.util.spec_from_file_location(name, path)
-        if spec is None or spec.loader is None:
-            raise SystemExit(f"{path} を読み込めません")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[name] = module
-        spec.loader.exec_module(module)
-        return module
 
 
 class Marketplace:
