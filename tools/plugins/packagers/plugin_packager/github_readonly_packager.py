@@ -4,13 +4,13 @@ import os
 import tempfile
 from pathlib import Path
 
-from clients.mcp_server_client.mcp_server_client import IMcpServerClient
-from clients.mcp_server_release_client.mcp_server_release_client import IMcpServerReleaseClient
+from clients.mcp_server_client.i_mcp_server_client import IMcpServerClient
+from clients.mcp_server_release_client.i_mcp_server_release_client import IMcpServerReleaseClient
 from entities.platform import Platform
 from entities.plugin_build import PluginBuild
 from entities.plugin_file import PluginFile
-from plugins.packagers.plugin_packager.plugin_packager import IPluginPackager
-from repositories.plugin_zip_repository.plugin_zip_repository import IPluginZipRepository
+from plugins.packagers.plugin_packager.i_plugin_packager import IPluginPackager
+from repositories.plugin_zip_repository.i_plugin_zip_repository import IPluginZipRepository
 
 BUNDLED_SOURCE_DIRS = ("skills", "hooks")
 

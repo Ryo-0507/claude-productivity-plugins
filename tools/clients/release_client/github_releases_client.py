@@ -4,10 +4,10 @@ import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from clients.release_client.release_client import IReleaseClient
+from clients.release_client.i_release_client import IReleaseClient
 
 
-class GitHubReleasesClient(IReleaseClient):
+class GithubReleasesClient(IReleaseClient):
     """リポジトリの GitHub Release。gh コマンドで操作する。"""
 
     TAG_TIMEZONE = timezone(timedelta(hours=9))

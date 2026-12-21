@@ -7,7 +7,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.types import PaginatedRequestParams, Tool
 
-from clients.mcp_server_client.mcp_server_client import IMcpServerClient
+from clients.mcp_server_client.i_mcp_server_client import IMcpServerClient
 
 
 class StdioMcpServerClient(IMcpServerClient):

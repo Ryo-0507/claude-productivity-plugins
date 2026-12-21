@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from entities.plugin_build import PluginBuild
-from repositories.marketplace_repository.marketplace_repository import IMarketplaceRepository
+from repositories.marketplace_repository.i_marketplace_repository import IMarketplaceRepository
 
 
 class MarketplaceJsonRepository(IMarketplaceRepository):

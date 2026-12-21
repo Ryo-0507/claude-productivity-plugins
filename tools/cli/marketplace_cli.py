@@ -8,9 +8,9 @@ from pathlib import Path
 
 from clients.mcp_server_client.stdio_mcp_server_client import StdioMcpServerClient
 from clients.mcp_server_release_client.github_mcp_server_release_client import GithubMcpServerReleaseClient
-from clients.release_client.github_releases_client import GitHubReleasesClient
+from clients.release_client.github_releases_client import GithubReleasesClient
 from plugins.packagers.plugin_packager.github_readonly_packager import GithubReadonlyPackager
-from plugins.packagers.plugin_packager.plugin_packager import IPluginPackager
+from plugins.packagers.plugin_packager.i_plugin_packager import IPluginPackager
 from repositories.marketplace_repository.marketplace_json_repository import MarketplaceJsonRepository
 from repositories.plugin_zip_repository.reproducible_plugin_zip_repository import ReproduciblePluginZipRepository
 from services.marketplace_service import MarketplaceService
@@ -58,7 +58,7 @@ def marketplace_service(repo: str) -> MarketplaceService:
     """
     return MarketplaceService(packaging_service(verify_attestations=True),
                               MarketplaceJsonRepository(REPO_ROOT / ".claude-plugin" / "marketplace.json"),
-                              GitHubReleasesClient(repo))
+                              GithubReleasesClient(repo))
 
 
 def main() -> None:

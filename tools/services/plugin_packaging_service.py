@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from entities.plugin_build import PluginBuild
-from plugins.packagers.plugin_packager.plugin_packager import IPluginPackager
+from plugins.packagers.plugin_packager.i_plugin_packager import IPluginPackager
 
 
 class PluginPackagingService:

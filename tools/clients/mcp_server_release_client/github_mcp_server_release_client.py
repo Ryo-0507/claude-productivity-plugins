@@ -9,7 +9,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from clients.mcp_server_release_client.mcp_server_release_client import IMcpServerReleaseClient
+from clients.mcp_server_release_client.i_mcp_server_release_client import IMcpServerReleaseClient
 
 
 def sha256(data: bytes) -> str:

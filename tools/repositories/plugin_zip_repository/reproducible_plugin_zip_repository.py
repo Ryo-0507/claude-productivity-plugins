@@ -6,7 +6,7 @@ from pathlib import Path
 
 from entities.plugin_build import PluginBuild
 from entities.plugin_file import PluginFile
-from repositories.plugin_zip_repository.plugin_zip_repository import IPluginZipRepository
+from repositories.plugin_zip_repository.i_plugin_zip_repository import IPluginZipRepository
 
 # リリース時にビルドし直した zip の sha256 を、PR で承認した値と照合するため
 FIXED_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)

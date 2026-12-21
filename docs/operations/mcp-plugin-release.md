@@ -27,7 +27,7 @@ sequenceDiagram
 共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`tools/cli/marketplace_cli.py` の `packagers()` で組み立てた packager をすべてプラグインとして扱う。
 配布する中身は `plugins/<プラグイン>/` に置く。
 
-- `tools/plugins/packagers/plugin_packager/<プラグイン>_packager.py` に、同じディレクトリの `plugin_packager.py` にある `IPluginPackager` を実装したクラスを 1 つ作る
+- `tools/plugins/packagers/plugin_packager/<プラグイン>_packager.py` に、同じディレクトリの `i_plugin_packager.py` にある `IPluginPackager` を実装したクラスを 1 つ作る
   - 使う client や repository は、interface の型でコンストラクタから受け取る
   - `package(out_dir)` で、上流の実行ファイルを検証してから配布物の zip を作り、`PluginBuild` のリストを返す
   - zip は `IPluginZipRepository` の `save` で保存する
@@ -45,6 +45,7 @@ sequenceDiagram
 
 services 以外は、interface と実装クラスを組にする。
 役割のディレクトリ（クラス名の最後の単語を複数形にしたもの）の中に interface ごとのディレクトリを切り、interface とその実装クラスだけを置く。
+ファイル名はクラス名を snake_case にしたものにする。interface は名前を `I` で始めるので、ファイル名は `i_` で始まる（`IPluginPackager` → `i_plugin_packager.py`）。
 実装は `tools/cli/` で組み立てて（手動 DI）、service やほかの実装には interface の型で渡す。
 
 | ディレクトリ | 置くもの |

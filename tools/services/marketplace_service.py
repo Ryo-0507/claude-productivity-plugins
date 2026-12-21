@@ -2,9 +2,9 @@
 
 from collections.abc import Iterable
 
-from clients.release_client.release_client import IReleaseClient
+from clients.release_client.i_release_client import IReleaseClient
 from entities.plugin_build import PluginBuild
-from repositories.marketplace_repository.marketplace_repository import IMarketplaceRepository
+from repositories.marketplace_repository.i_marketplace_repository import IMarketplaceRepository
 from services.plugin_packaging_service import PluginPackagingService
 
 
