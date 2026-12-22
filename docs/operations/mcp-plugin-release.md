@@ -39,7 +39,7 @@ sequenceDiagram
   - 直前の行に `# renovate: datasource=... depName=...` を付ける
 - `renovate.json` の `packageRules` に、上流の待機期間（`minimumReleaseAge`）を追加する
 - `docs/plugins/` に、上流の MCP サーバー・自動チェックで確認すること・配布物の単位を書く
-- 手元で `tools` ディレクトリに移り、`python3 -m cli.marketplace_cli build --skip-attestations` を実行して、ビルドできることを確かめる（先に `pip install -r requirements.txt`）
+- 手元で `tools` ディレクトリに移り、`python3 -m cli.marketplace_cli build` を実行して、ビルドできることを確かめる（先に `pip install -r requirements.txt` と `gh auth login`）
 
 ## 3. tools のディレクトリ構成
 

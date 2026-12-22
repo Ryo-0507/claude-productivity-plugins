@@ -26,9 +26,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    build_parser = sub.add_parser("build", help="全プラグインをビルドし、dist に zip を作る（手元での確認用）")
-    build_parser.add_argument("--skip-attestations", action="store_true",
-                              help="ビルド来歴の証明の検証を省く（gh にログインしていない手元での確認用）")
+    sub.add_parser("build", help="全プラグインをビルドし、dist に zip を作る（手元での確認用）")
 
     update_parser = sub.add_parser("update", help="中身が変わったプラグインのエントリを新しいバージョンに向ける")
     update_parser.add_argument("--repo", required=True, help="owner/repo")
@@ -38,11 +36,8 @@ def main() -> None:
     release_parser.add_argument("--target", required=True, help="リリースのタグを付けるコミット")
 
     args = parser.parse_args()
-    # 検証を省けるのは build だけ。update と release では必ず検証する
-    verify_attestations = not (args.command == "build" and args.skip_attestations)
-    # プラグインを追加したら、ここに packager を加える
     packagers: list[PluginPackager] = [
-        GithubReadonlyPackager(GithubMcpServerReleaseClient(verify_attestations), StdioMcpServerClient(),
+        GithubReadonlyPackager(GithubMcpServerReleaseClient(), StdioMcpServerClient(),
                                ReproduciblePluginZipRepository(), REPO_ROOT),
     ]
 

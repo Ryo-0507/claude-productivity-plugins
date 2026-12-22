@@ -27,20 +27,15 @@ def sha256(data: bytes) -> str:
 class GithubMcpServerReleaseClient(McpServerReleaseClient):
     """github-mcp-server の公式リリース。
 
-    アーカイブは公式のチェックサムと照合し、指定があればビルド来歴の証明（gh attestation）も検証してから返す。
+    アーカイブは公式のチェックサムと照合し、ビルド来歴の証明（gh attestation）も検証してから返す。
     同梱ライブラリのライセンスは、リリースのタグを git で取得する。
     """
 
     REPO = "github/github-mcp-server"
     SIGNER_WORKFLOW = f"{REPO}/.github/workflows/goreleaser.yml"
 
-    def __init__(self, verify_attestations: bool):
-        """検証の内容を指定する。
-
-        Args:
-            verify_attestations: ビルド来歴の証明も検証するかどうか。
-        """
-        self.verify_attestations = verify_attestations
+    def __init__(self):
+        """取得済みのチェックサムがない状態で始める。"""
         self._checksums: dict[str, dict[str, str]] = {}
 
     def fetch_archive(self, version: str, archive_name: str) -> dict[str, bytes]:
@@ -48,8 +43,7 @@ class GithubMcpServerReleaseClient(McpServerReleaseClient):
         actual = sha256(data)
         if self._official_checksums(version).get(archive_name) != actual:
             raise SystemExit(f"{archive_name} のチェックサムが公式の値と一致しません（取得値: {actual}）")
-        if self.verify_attestations:
-            self._verify_attestation(version, archive_name, data)
+        self._verify_attestation(version, archive_name, data)
         return self._extract_flat(archive_name, data)
 
     def fetch_third_party_licenses(self, version: str) -> dict[str, bytes]:
