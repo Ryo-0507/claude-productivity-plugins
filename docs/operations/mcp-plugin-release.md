@@ -24,7 +24,7 @@ sequenceDiagram
 
 ## 2. プラグインを追加するときにやること
 
-共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`tools/cli/marketplace_cli.py` の `packagers()` で組み立てた packager をすべてプラグインとして扱う。
+共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`tools/cli/marketplace_cli.py` の `packagers` に並べた packager をすべてプラグインとして扱う。
 配布する中身は `plugins/<プラグイン>/` に置く。
 
 - `tools/plugins/packagers/plugin_packager/<プラグイン>_packager.py` に、同じディレクトリの `plugin_packager.py` にある `PluginPackager` を実装したクラスを 1 つ作る
@@ -34,7 +34,7 @@ sequenceDiagram
     - 同じ入力から同じ zip になるよう、ファイルの日時・並び順・権限を固定して書き出す
     - `plugin.json` は `version` を書かずに自動で加わる
   - 上流のリリースの取得は `McpServerReleaseClient` を、MCP サーバーのツール一覧の取得は `McpServerClient` を使う
-- `tools/cli/marketplace_cli.py` の `packagers()` で、作った packager に実装を渡して組み立て、リストに加える
+- `tools/cli/marketplace_cli.py` の `packagers` のリストに、作った packager を実装を渡して組み立てて加える
 - 同梱する上流のバージョンを `tools/plugins/versions/<プラグイン>.env` に書く
   - 直前の行に `# renovate: datasource=... depName=...` を付ける
 - `renovate.json` の `packageRules` に、上流の待機期間（`minimumReleaseAge`）を追加する
@@ -52,7 +52,7 @@ docstring は interface のクラスとメソッドに書く。実装のクラ�
 | ディレクトリ | 置くもの |
 |---|---|
 | `tools/entities/` | データの入れ物（`PluginBuild`, `PluginFile`, `Platform`） |
-| `tools/services/` | 〜Service。処理の流れを書き、client・repository・packager を interface 越しに使う。interface は作らない |
+| `tools/services/` | 〜Service。処理の流れを書き、client・repository・packager を interface 越しに使う。1 ユースケースにつき 1 クラスとし、公開メソッドは引数なしの `execute()` だけにする。部品も入力もコンストラクタで受け取る。ほかの service は使わない。interface は作らない |
 | `tools/repositories/<interface>/` | 〜Repository。自分たちのデータの読み書き（`marketplace.json`、配布する zip） |
 | `tools/clients/<interface>/` | 〜Client。外の仕組み（GitHub Release、上流のリリース、MCP サーバー）とのやり取り |
 | `tools/plugins/packagers/<interface>/` | 〜Packager。プラグインを 1 つ足すと 1 つ増える |

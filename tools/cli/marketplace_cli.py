@@ -13,52 +13,13 @@ from plugins.packagers.plugin_packager.github_readonly_packager import GithubRea
 from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
 from repositories.marketplace_repository.json_marketplace_repository import JsonMarketplaceRepository
 from repositories.plugin_zip_repository.reproducible_plugin_zip_repository import ReproduciblePluginZipRepository
-from services.marketplace_service import MarketplaceService
-from services.plugin_packaging_service import PluginPackagingService
+from services.build_plugins_service import BuildPluginsService
+from services.release_plugins_service import ReleasePluginsService
+from services.update_marketplace_service import UpdateMarketplaceService
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-
-
-def packagers(verify_attestations: bool) -> list[PluginPackager]:
-    """配布する全プラグインの packager を組み立てる。プラグインを追加したらここにも加える。
-
-    Args:
-        verify_attestations: ビルド来歴の証明も検証するかどうか。
-
-    Returns:
-        プラグインごとの packager。
-    """
-    zip_repository = ReproduciblePluginZipRepository()
-    return [
-        GithubReadonlyPackager(GithubMcpServerReleaseClient(verify_attestations), StdioMcpServerClient(),
-                               zip_repository, REPO_ROOT),
-    ]
-
-
-def packaging_service(verify_attestations: bool) -> PluginPackagingService:
-    """全プラグインの zip を dist に作る service を組み立てる。
-
-    Args:
-        verify_attestations: ビルド来歴の証明も検証するかどうか。
-
-    Returns:
-        組み立てた service。
-    """
-    return PluginPackagingService(packagers(verify_attestations), REPO_ROOT / "dist")
-
-
-def marketplace_service(repo: str) -> MarketplaceService:
-    """marketplace.json と GitHub Release を使う service を組み立てる。ビルド来歴の証明は必ず検証する。
-
-    Args:
-        repo: owner/repo 形式のリポジトリ名。
-
-    Returns:
-        組み立てた service。
-    """
-    return MarketplaceService(packaging_service(verify_attestations=True),
-                              JsonMarketplaceRepository(REPO_ROOT / ".claude-plugin" / "marketplace.json"),
-                              GithubReleasesClient(repo))
+OUT_DIR = REPO_ROOT / "dist"
+MARKETPLACE_JSON = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 
 
 def main() -> None:
@@ -77,12 +38,22 @@ def main() -> None:
     release_parser.add_argument("--target", required=True, help="リリースのタグを付けるコミット")
 
     args = parser.parse_args()
+    # 検証を省けるのは build だけ。update と release では必ず検証する
+    verify_attestations = not (args.command == "build" and args.skip_attestations)
+    # プラグインを追加したら、ここに packager を加える
+    packagers: list[PluginPackager] = [
+        GithubReadonlyPackager(GithubMcpServerReleaseClient(verify_attestations), StdioMcpServerClient(),
+                               ReproduciblePluginZipRepository(), REPO_ROOT),
+    ]
+
     if args.command == "build":
-        packaging_service(verify_attestations=not args.skip_attestations).package_all()
+        BuildPluginsService(packagers, OUT_DIR).execute()
     elif args.command == "update":
-        marketplace_service(args.repo).update()
+        UpdateMarketplaceService(packagers, OUT_DIR, JsonMarketplaceRepository(MARKETPLACE_JSON),
+                                 GithubReleasesClient(args.repo)).execute()
     else:
-        marketplace_service(args.repo).release(args.target)
+        ReleasePluginsService(packagers, OUT_DIR, JsonMarketplaceRepository(MARKETPLACE_JSON),
+                              GithubReleasesClient(args.repo), args.target).execute()
 
 
 if __name__ == "__main__":
