@@ -1,8 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended"],
   "semanticCommits": "enabled",
   "gitIgnoredAuthors": [
     "41898282+github-actions[bot]@users.noreply.github.com"
@@ -10,10 +8,8 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "各 MCP プラグインに同梱する上流のバージョン（plugins/<plugin>/versions.env の `# renovate:` コメント付きの行）",
-      "managerFilePatterns": [
-        "/^plugins/[^/]+/versions\\.env$/"
-      ],
+      "description": "各 MCP プラグインに同梱する上流のバージョン（tools/plugins/versions/<plugin>.env の `# renovate:` コメント付きの行）",
+      "managerFilePatterns": ["/^tools/plugins/versions/[^/]+\\.env$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=(?<currentValue>\\S+)"
       ]
@@ -21,13 +17,17 @@
   ],
   "packageRules": [
     {
-      "description": "github-mcp-server は公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
-      "matchDepNames": [
-        "github/github-mcp-server"
-      ],
+      "description": "公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
+      "matchDepNames": ["github/github-mcp-server"],
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
+    },
+    {
+      "description": "公開から 3 日経ったバージョンだけを対象にする",
+      "matchManagers": ["pip_requirements"],
+      "matchDepNames": ["mcp"],
+      "minimumReleaseAge": "3 days"
     }
   ]
 }
