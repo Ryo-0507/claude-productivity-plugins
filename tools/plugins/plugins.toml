@@ -1,0 +1,20 @@
+# 配布するプラグインの設定。パスはリポジトリのルートからの相対パス
+license_path = "LICENSE"
+
+[mcp_servers.github]
+repository = "github/github-mcp-server"
+# renovate: datasource=github-releases depName=github/github-mcp-server
+version = "v2.3.0"
+local_path = "plugins/github-readonly"
+
+[mcp_servers.github.plugins.windows]
+name = "github-readonly-windows"
+description = "【Windows用】GitHubのリポジトリを読み取り専用で参照する。"
+
+[mcp_servers.github.plugins.mac-apple-silicon]
+name = "github-readonly-mac-apple-silicon"
+description = "【Mac・Appleシリコン用】GitHubのリポジトリを読み取り専用で参照する。"
+
+[mcp_servers.github.plugins.mac-intel]
+name = "github-readonly-mac-intel"
+description = "【Mac・Intel用】GitHubのリポジトリを読み取り専用で参照する。"

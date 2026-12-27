@@ -7,15 +7,15 @@ from entities.plugin_build import PluginBuild
 
 
 class PluginPackager(ABC):
-    """プラグインの配布物の zip を作る。実装はこのファイルと同じディレクトリに、プラグインごとに 1 つ置く。"""
+    """プラグイン 1 つの配布物の zip を作る。"""
 
     @abstractmethod
-    def package(self, out_dir: Path) -> list[PluginBuild]:
-        """上流の実行ファイルを検証してから、配布物の zip を作る。
+    def build_plugin(self, destination: Path) -> PluginBuild:
+        """配布物の zip を作る。
 
         Args:
-            out_dir: zip の出力先ディレクトリ。
+            destination: zip の出力先ディレクトリ。なければ作る。
 
         Returns:
-            zip ごとのビルド結果。
+            zip のビルド結果。
         """
