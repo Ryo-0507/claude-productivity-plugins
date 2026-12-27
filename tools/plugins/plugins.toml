@@ -4,7 +4,7 @@ license_path = "LICENSE"
 [mcp_servers.github]
 repository = "github/github-mcp-server"
 # renovate: datasource=github-releases depName=github/github-mcp-server
-version = "v2.3.0"
+version = "v2.4.2"
 local_path = "plugins/github-readonly"
 
 [mcp_servers.github.plugins.windows]
