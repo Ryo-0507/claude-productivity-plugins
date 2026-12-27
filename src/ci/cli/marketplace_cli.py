@@ -1,6 +1,6 @@
 """MCP プラグインをビルドし、marketplace.json の更新と GitHub Release の公開を行う。
 
-tools ディレクトリで python3 -m cli.marketplace_cli として実行する。使う実装はこのファイルで組み立てる。
+src/ci ディレクトリで python3 -m cli.marketplace_cli として実行する。使う実装はこのファイルで組み立てる。
 """
 
 import argparse
@@ -15,10 +15,10 @@ from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
 from services.github_release_service import GithubReleaseService
 from services.update_marketplace_service import UpdateMarketplaceService
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 OUT_DIR = REPO_ROOT / "dist"
 MARKETPLACE_JSON = REPO_ROOT / ".claude-plugin" / "marketplace.json"
-PLUGINS_TOML = REPO_ROOT / "tools" / "plugins" / "plugins.toml"
+PLUGINS_TOML = REPO_ROOT / "src" / "ci" / "plugins" / "plugins.toml"
 GITHUB_MCP_LICENSE_PATHS = ["/third-party/", "/third-party-licenses.*.md"]
 
 

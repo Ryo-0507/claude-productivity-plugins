@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - plugins/**
-      - tools/**
+      - src/ci/**
       - .claude-plugin/marketplace.json
       - requirements.txt
 
@@ -36,5 +36,5 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 全プラグインをビルドし直し、未公開のバージョンを GitHub Release に公開する
-        working-directory: tools
+        working-directory: src/ci
         run: python3 -m cli.marketplace_cli release --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"

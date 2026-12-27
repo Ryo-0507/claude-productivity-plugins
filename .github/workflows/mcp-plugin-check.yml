@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - plugins/**
-      - tools/**
+      - src/ci/**
       - .claude-plugin/marketplace.json
       - requirements.txt
       - .github/workflows/mcp-plugin-*
@@ -37,7 +37,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: 各プラグインをビルドし、中身が変わったプラグインを新しいバージョンに向ける
-        working-directory: tools
+        working-directory: src/ci
         run: python3 -m cli.marketplace_cli update --repo "$GITHUB_REPOSITORY"
 
       - name: marketplace.json の変更を PR にコミットする
