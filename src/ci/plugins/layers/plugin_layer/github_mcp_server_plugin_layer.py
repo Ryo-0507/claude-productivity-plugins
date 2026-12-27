@@ -43,14 +43,14 @@ class GithubMcpServerPluginLayer(PluginLayer):
 
     ARCHIVE_NAMES = {
         "windows": "github-mcp-server_Windows_x86_64.zip",
-        "mac-apple-silicon": "github-mcp-server_Darwin_arm64.tar.gz",
-        "mac-intel": "github-mcp-server_Darwin_x86_64.tar.gz",
+        "mac_apple_silicon": "github-mcp-server_Darwin_arm64.tar.gz",
+        "mac_intel": "github-mcp-server_Darwin_x86_64.tar.gz",
         CI_RUNNER_PLATFORM: "github-mcp-server_Linux_x86_64.tar.gz",
     }
     EXECUTABLE_NAMES = {
         "windows": "github-mcp-server.exe",
-        "mac-apple-silicon": "github-mcp-server",
-        "mac-intel": "github-mcp-server",
+        "mac_apple_silicon": "github-mcp-server",
+        "mac_intel": "github-mcp-server",
         CI_RUNNER_PLATFORM: "github-mcp-server",
     }
 

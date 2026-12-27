@@ -43,40 +43,40 @@ def main() -> None:
     args = parse_args()
     settings = PluginSettings.load(PLUGINS_TOML)
 
-    github_local_layer = LocalPluginLayer(REPO_ROOT / settings.mcp_servers["github"].local_path,
+    github_local_layer = LocalPluginLayer(REPO_ROOT / settings.mcp_servers.github.local_path,
                                           REPO_ROOT / settings.license_path)
     packagers: list[PluginPackager] = [
         LayeredPluginPackager(
-            settings.mcp_servers["github"].plugins["windows"].name,
-            settings.mcp_servers["github"].plugins["windows"].description,
+            settings.mcp_servers.github.plugins.windows.name,
+            settings.mcp_servers.github.plugins.windows.description,
             github_local_layer,
             GithubMcpServerPluginLayer(
-                settings.mcp_servers["github"].repository,
-                settings.mcp_servers["github"].version,
-                settings.mcp_servers["github"].upstream_license_paths,
+                settings.mcp_servers.github.repository,
+                settings.mcp_servers.github.version,
+                settings.mcp_servers.github.upstream_license_paths,
                 "windows",
             ),
         ),
         LayeredPluginPackager(
-            settings.mcp_servers["github"].plugins["mac-apple-silicon"].name,
-            settings.mcp_servers["github"].plugins["mac-apple-silicon"].description,
+            settings.mcp_servers.github.plugins.mac_apple_silicon.name,
+            settings.mcp_servers.github.plugins.mac_apple_silicon.description,
             github_local_layer,
             GithubMcpServerPluginLayer(
-                settings.mcp_servers["github"].repository,
-                settings.mcp_servers["github"].version,
-                settings.mcp_servers["github"].upstream_license_paths,
-                "mac-apple-silicon",
+                settings.mcp_servers.github.repository,
+                settings.mcp_servers.github.version,
+                settings.mcp_servers.github.upstream_license_paths,
+                "mac_apple_silicon",
             ),
         ),
         LayeredPluginPackager(
-            settings.mcp_servers["github"].plugins["mac-intel"].name,
-            settings.mcp_servers["github"].plugins["mac-intel"].description,
+            settings.mcp_servers.github.plugins.mac_intel.name,
+            settings.mcp_servers.github.plugins.mac_intel.description,
             github_local_layer,
             GithubMcpServerPluginLayer(
-                settings.mcp_servers["github"].repository,
-                settings.mcp_servers["github"].version,
-                settings.mcp_servers["github"].upstream_license_paths,
-                "mac-intel",
+                settings.mcp_servers.github.repository,
+                settings.mcp_servers.github.version,
+                settings.mcp_servers.github.upstream_license_paths,
+                "mac_intel",
             ),
         ),
     ]

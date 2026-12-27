@@ -29,6 +29,7 @@ sequenceDiagram
 
 - `src/ci/plugins.toml` に、同梱する MCP サーバーの `[mcp_servers.<MCP サーバー>]` と、配布先の OS ごとの `[mcp_servers.<MCP サーバー>.plugins.<OS>]` を書く
   - `version` の直前の行に `# renovate: datasource=... depName=...` を付ける
+  - `src/ci/entities/plugin_settings.py` の `McpServersSetting` に、同じ名前の項目を加える
 - `src/ci/plugins/layers/plugin_layer/` に、同じディレクトリの `plugin_layer.py` にある `PluginLayer` を実装したクラスを作る
   - `build(destination)` で、上流の MCP サーバーを取得・検証し、実行ファイル・ライセンス・`.mcp.json` を `destination` に書き出す
   - 同じ入力からは同じ内容を書き出す
