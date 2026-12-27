@@ -27,7 +27,7 @@ sequenceDiagram
 共通のワークフロー（`mcp-plugin-check` と `mcp-plugin-release`）は、`src/ci/cli/marketplace_cli.py` の `packagers` に並べた packager をすべてプラグインとして扱う。
 配布する中身のうち、このリポジトリで管理するファイルは `plugins/<プラグイン>/` に置く。ディレクトリの中身がすべて zip に入る。
 
-- `src/ci/plugins/plugins.toml` に、同梱する MCP サーバーの `[mcp_servers.<MCP サーバー>]` と、配布先の OS ごとの `[mcp_servers.<MCP サーバー>.plugins.<OS>]` を書く
+- `src/ci/plugins.toml` に、同梱する MCP サーバーの `[mcp_servers.<MCP サーバー>]` と、配布先の OS ごとの `[mcp_servers.<MCP サーバー>.plugins.<OS>]` を書く
   - `version` の直前の行に `# renovate: datasource=... depName=...` を付ける
 - `src/ci/plugins/layers/plugin_layer/` に、同じディレクトリの `plugin_layer.py` にある `PluginLayer` を実装したクラスを作る
   - `build(destination)` で、上流の MCP サーバーを取得・検証し、実行ファイル・ライセンス・`.mcp.json` を `destination` に書き出す
@@ -55,5 +55,5 @@ docstring は interface のクラスとメソッドに書く。実装のクラ�
 | `src/ci/clients/<interface>/` | 〜Client。外の仕組み（GitHub Release）とのやり取り |
 | `src/ci/plugins/packagers/<interface>/` | 〜Packager。プラグイン 1 つ分の zip を作る |
 | `src/ci/plugins/layers/<interface>/` | 〜Layer。プラグインの中身を取得元ごとに書き出す。同梱する MCP サーバーを 1 つ足すと 1 つ増える |
-| `src/ci/plugins/plugins.toml` | 同梱する上流のバージョンと、プラグインの名前・説明 |
+| `src/ci/plugins.toml` | ビルドとリリースの設定。同梱する上流のバージョン、プラグインの名前・説明、入出力のパス |
 | `src/ci/cli/` | 〜Cli。引数を読み、実装を組み立てて service に渡す |

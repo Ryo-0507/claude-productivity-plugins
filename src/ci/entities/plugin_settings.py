@@ -1,4 +1,4 @@
-"""配布するプラグインの設定（plugins.toml）を表す型。"""
+"""プラグインのビルドとリリースの設定（plugins.toml）を表す型。"""
 
 import tomllib
 from dataclasses import dataclass
@@ -18,12 +18,15 @@ class McpServerSetting:
     repository: str
     version: str
     local_path: str
+    upstream_license_paths: list[str]
     plugins: dict[str, PluginSetting]
 
 
 @dataclass(frozen=True)
 class PluginSettings:
     """plugins.toml の全体。パスはリポジトリのルートからの相対パス。"""
+    out_dir: str
+    marketplace_path: str
     license_path: str
     mcp_servers: dict[str, McpServerSetting]
 

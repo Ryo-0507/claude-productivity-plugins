@@ -7,6 +7,7 @@ import argparse
 from pathlib import Path
 
 from clients.release_client.github_releases_client import GithubReleasesClient
+from entities.marketplace import Marketplace
 from entities.plugin_settings import PluginSettings
 from plugins.layers.plugin_layer.github_mcp_server_plugin_layer import GithubMcpServerPluginLayer
 from plugins.layers.plugin_layer.local_plugin_layer import LocalPluginLayer
@@ -16,10 +17,7 @@ from services.github_release_service import GithubReleaseService
 from services.update_marketplace_service import UpdateMarketplaceService
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-OUT_DIR = REPO_ROOT / "dist"
-MARKETPLACE_JSON = REPO_ROOT / ".claude-plugin" / "marketplace.json"
-PLUGINS_TOML = REPO_ROOT / "src" / "ci" / "plugins" / "plugins.toml"
-GITHUB_MCP_LICENSE_PATHS = ["/third-party/", "/third-party-licenses.*.md"]
+PLUGINS_TOML = REPO_ROOT / "src" / "ci" / "plugins.toml"
 
 
 def parse_args() -> argparse.Namespace:
@@ -45,41 +43,55 @@ def main() -> None:
     args = parse_args()
     settings = PluginSettings.load(PLUGINS_TOML)
 
-    github = settings.mcp_servers["github"]
-    windows = github.plugins["windows"]
-    mac_apple_silicon = github.plugins["mac-apple-silicon"]
-    mac_intel = github.plugins["mac-intel"]
-    github_local_layer = LocalPluginLayer(REPO_ROOT / github.local_path, REPO_ROOT / settings.license_path)
-
+    github_local_layer = LocalPluginLayer(REPO_ROOT / settings.mcp_servers["github"].local_path,
+                                          REPO_ROOT / settings.license_path)
     packagers: list[PluginPackager] = [
         LayeredPluginPackager(
-            windows.name,
-            windows.description,
+            settings.mcp_servers["github"].plugins["windows"].name,
+            settings.mcp_servers["github"].plugins["windows"].description,
             github_local_layer,
-            GithubMcpServerPluginLayer(github.repository, github.version, GITHUB_MCP_LICENSE_PATHS, "windows"),
+            GithubMcpServerPluginLayer(
+                settings.mcp_servers["github"].repository,
+                settings.mcp_servers["github"].version,
+                settings.mcp_servers["github"].upstream_license_paths,
+                "windows",
+            ),
         ),
         LayeredPluginPackager(
-            mac_apple_silicon.name,
-            mac_apple_silicon.description,
+            settings.mcp_servers["github"].plugins["mac-apple-silicon"].name,
+            settings.mcp_servers["github"].plugins["mac-apple-silicon"].description,
             github_local_layer,
-            GithubMcpServerPluginLayer(github.repository, github.version, GITHUB_MCP_LICENSE_PATHS,
-                                       "mac-apple-silicon"),
+            GithubMcpServerPluginLayer(
+                settings.mcp_servers["github"].repository,
+                settings.mcp_servers["github"].version,
+                settings.mcp_servers["github"].upstream_license_paths,
+                "mac-apple-silicon",
+            ),
         ),
         LayeredPluginPackager(
-            mac_intel.name,
-            mac_intel.description,
+            settings.mcp_servers["github"].plugins["mac-intel"].name,
+            settings.mcp_servers["github"].plugins["mac-intel"].description,
             github_local_layer,
-            GithubMcpServerPluginLayer(github.repository, github.version, GITHUB_MCP_LICENSE_PATHS, "mac-intel"),
+            GithubMcpServerPluginLayer(
+                settings.mcp_servers["github"].repository,
+                settings.mcp_servers["github"].version,
+                settings.mcp_servers["github"].upstream_license_paths,
+                "mac-intel",
+            ),
         ),
     ]
+
+    marketplace_path = REPO_ROOT / settings.marketplace_path
+    marketplace = Marketplace.load(marketplace_path)
     release_client = GithubReleasesClient(args.repo)
+    out_dir = REPO_ROOT / settings.out_dir
 
     if args.command == "update":
-        UpdateMarketplaceService(*packagers, marketplace_path=MARKETPLACE_JSON, release_client=release_client,
-                                 out_dir=OUT_DIR).run()
+        UpdateMarketplaceService(*packagers, marketplace=marketplace, marketplace_path=marketplace_path,
+                                 release_client=release_client, out_dir=out_dir).run()
     else:
-        GithubReleaseService(*packagers, marketplace_path=MARKETPLACE_JSON, release_client=release_client,
-                             out_dir=OUT_DIR, target=args.target).run()
+        GithubReleaseService(*packagers, marketplace=marketplace, release_client=release_client, out_dir=out_dir,
+                             target=args.target).run()
 
 
 if __name__ == "__main__":

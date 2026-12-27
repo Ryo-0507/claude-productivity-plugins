@@ -11,61 +11,59 @@ from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
 class UpdateMarketplaceService:
     """全プラグインの zip を作り、中身が変わったプラグインのエントリを新しいバージョンに向ける。"""
 
-    def __init__(self, *packagers: PluginPackager, marketplace_path: Path, release_client: ReleaseClient,
-                 out_dir: Path):
+    def __init__(self, *packagers: PluginPackager, marketplace: Marketplace, marketplace_path: Path,
+                 release_client: ReleaseClient, out_dir: Path):
         """使う部品と、読み書きする場所を指定する。
 
         Args:
             packagers: 配布するプラグインごとの packager。
-            marketplace_path: marketplace.json のパス。
+            marketplace: 更新するマーケットプレイス。
+            marketplace_path: 更新した marketplace.json の保存先。
             release_client: zip を置くリリース。
             out_dir: zip の出力先ディレクトリ。
         """
         self._packagers = packagers
+        self._marketplace = marketplace
         self._marketplace_path = marketplace_path
         self._release_client = release_client
         self._out_dir = out_dir
 
     def run(self) -> None:
         """中身が変わったプラグインのエントリを、新しいバージョンに向けて保存する。"""
-        marketplace = Marketplace.load(self._marketplace_path)
         builds = [packager.build_plugin(self._out_dir) for packager in self._packagers]
-        if not any(self._is_changed(marketplace, build) for build in builds):
+        if not any(self._is_changed(build) for build in builds):
             print("中身が変わったプラグインはありません")
             return
 
         new_tag = self._release_client.new_tag()
         for build in builds:
             # release は未公開のバージョンごとに Release を作るため、マージ時点で 1 つにまとめる
-            if self._is_changed(marketplace, build) or self._is_waiting_for_release(marketplace, build):
-                marketplace.set_plugin(self._to_marketplace_plugin(build, new_tag))
+            if self._is_changed(build) or self._is_waiting_for_release(build):
+                self._marketplace.set_plugin(self._to_marketplace_plugin(build, new_tag))
                 print(f"{build.name} を {new_tag} に向けました")
-        marketplace.save(self._marketplace_path)
+        self._marketplace.save(self._marketplace_path)
 
-    @staticmethod
-    def _is_changed(marketplace: Marketplace, build: PluginBuild) -> bool:
+    def _is_changed(self, build: PluginBuild) -> bool:
         """ビルドした zip の中身が、エントリの指す zip と違うかどうかを返す。
 
         Args:
-            marketplace: 比較するマーケットプレイス。
             build: ビルド結果。
 
         Returns:
             違えば True。エントリがないときも True。
         """
-        return marketplace.sha256_of(build.name) != build.sha256
+        return self._marketplace.sha256_of(build.name) != build.sha256
 
-    def _is_waiting_for_release(self, marketplace: Marketplace, build: PluginBuild) -> bool:
+    def _is_waiting_for_release(self, build: PluginBuild) -> bool:
         """エントリが未公開のバージョンを指しているかどうかを返す。
 
         Args:
-            marketplace: エントリを探すマーケットプレイス。
             build: ビルド結果。
 
         Returns:
             未公開のバージョンを指していれば True。エントリがなければ False。
         """
-        version = marketplace.version_of(build.name)
+        version = self._marketplace.version_of(build.name)
         return version is not None and not self._release_client.exists(version)
 
     def _to_marketplace_plugin(self, build: PluginBuild, tag: str) -> MarketplacePlugin:
