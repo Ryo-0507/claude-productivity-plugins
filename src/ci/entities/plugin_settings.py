@@ -1,8 +1,12 @@
-"""プラグインのビルドとリリースの設定（plugins.toml）を表す型。"""
+"""プラグインのビルドとリリースの設定（plugins.toml）を表す型。
+
+from_dict は、plugins.toml の対応する表を受け取って型に変換する。
+"""
 
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -11,6 +15,13 @@ class PluginSetting:
     name: str
     description: str
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "PluginSetting":
+        return cls(
+            name=data["name"],
+            description=data["description"],
+        )
+
 
 @dataclass(frozen=True)
 class PlatformPluginsSetting:
@@ -18,6 +29,14 @@ class PlatformPluginsSetting:
     windows: PluginSetting
     mac_apple_silicon: PluginSetting
     mac_intel: PluginSetting
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "PlatformPluginsSetting":
+        return cls(
+            windows=PluginSetting.from_dict(data["windows"]),
+            mac_apple_silicon=PluginSetting.from_dict(data["mac_apple_silicon"]),
+            mac_intel=PluginSetting.from_dict(data["mac_intel"]),
+        )
 
 
 @dataclass(frozen=True)
@@ -29,11 +48,27 @@ class McpServerSetting:
     upstream_license_paths: list[str]
     plugins: PlatformPluginsSetting
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "McpServerSetting":
+        return cls(
+            repository=data["repository"],
+            version=data["version"],
+            local_path=data["local_path"],
+            upstream_license_paths=data["upstream_license_paths"],
+            plugins=PlatformPluginsSetting.from_dict(data["plugins"]),
+        )
+
 
 @dataclass(frozen=True)
 class McpServersSetting:
     """同梱する MCP サーバーごとの設定。"""
     github: McpServerSetting
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "McpServersSetting":
+        return cls(
+            github=McpServerSetting.from_dict(data["github"]),
+        )
 
 
 @dataclass(frozen=True)
@@ -55,13 +90,9 @@ class PluginSettings:
             読み込んだ設定。
         """
         data = tomllib.loads(path.read_text(encoding="utf-8"))
-        mcp_servers = McpServersSetting(**{
-            server_name: McpServerSetting(**{
-                **server,
-                "plugins": PlatformPluginsSetting(**{
-                    platform: PluginSetting(**plugin) for platform, plugin in server["plugins"].items()
-                }),
-            })
-            for server_name, server in data["mcp_servers"].items()
-        })
-        return cls(**{**data, "mcp_servers": mcp_servers})
+        return cls(
+            out_dir=data["out_dir"],
+            marketplace_path=data["marketplace_path"],
+            license_path=data["license_path"],
+            mcp_servers=McpServersSetting.from_dict(data["mcp_servers"]),
+        )
