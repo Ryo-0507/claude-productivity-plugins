@@ -12,7 +12,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 ### github-mcp-server
 
 - [github/github-mcp-server](https://github.com/github/github-mcp-server) を同梱する
-- 同梱バージョンの記載場所：`plugins/github-readonly/versions.env`
+- 同梱バージョンの記載場所：`src/ci/plugins.toml`
 - 待機期間：3 日
 - 認証は、github-mcp-server に組み込まれた OAuth を使う。初回にブラウザからログインする。PAT は使わない
 - `--read-only` で起動し、書き込み用のツールをそもそも提供しない（主な防御）
@@ -33,9 +33,9 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ## ビルドと検証
 
-### tools/build.py
+### src/ci/plugins/layers/plugin_layer/github_mcp_server_plugin_layer.py
 
-- 配布物の zip をビルドし、配布してよいかを自動でチェックする
+- github-mcp-server を取得して配布物に加え、配布してよいかを自動でチェックする
 - 自動チェックの内容
   - 公式のチェックサムとの照合
   - ビルド来歴の証明（attestation）の検証

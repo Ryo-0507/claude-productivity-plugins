@@ -9,29 +9,32 @@
   "plugins": [
     {
       "name": "github-readonly-windows",
-      "description": "【Windows用】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
+      "version": "2026.12.27-1941",
+      "description": "【Windows用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/github-readonly-2026.12.26-ce8be5f/github-readonly-windows.zip",
-        "sha256": "95ce10bf0ca0119e589e33ebb0d6f3b835a90cd7fc093a8956b782081495e1f9"
+        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.27-1941/github-readonly-windows.zip",
+        "sha256": "644a9fbb80828fac13748b0793af5969c751346d8f469da6361ca73d33507651"
       }
     },
     {
       "name": "github-readonly-mac-apple-silicon",
-      "description": "【Mac・Appleシリコン用（「このMacについて」に「チップ」と表示される方）】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
+      "version": "2026.12.27-1941",
+      "description": "【Mac・Appleシリコン用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/github-readonly-2026.12.26-ce8be5f/github-readonly-mac-apple-silicon.zip",
-        "sha256": "6889980a8ec4cf170724ff7d0bdeb89dbefe57af899397a9f164d83b91fc8448"
+        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.27-1941/github-readonly-mac-apple-silicon.zip",
+        "sha256": "a658c4a6def670a50c29af85e85398c695e9dd45dca1e330a5aa9de38e55a771"
       }
     },
     {
       "name": "github-readonly-mac-intel",
-      "description": "【Mac・Intel用（「このMacについて」に「プロセッサ」と表示される方）】GitHubのリポジトリを読み取り専用で参照する。GitHub公式のgithub-mcp-serverを同梱（GitHubによる提供ではありません）",
+      "version": "2026.12.27-1941",
+      "description": "【Mac・Intel用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
       "source": {
         "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/github-readonly-2026.12.26-ce8be5f/github-readonly-mac-intel.zip",
-        "sha256": "4e3810032df184becae0383bd54b20b67fa42ea5b0aded6a9322c41537569f39"
+        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.27-1941/github-readonly-mac-intel.zip",
+        "sha256": "04c9d71edf6f56ec842ead4513e0899eb457e9b1670a1fbd1765bc4fa176b672"
       }
     }
   ]

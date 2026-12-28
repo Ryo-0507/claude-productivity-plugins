@@ -1,0 +1,24 @@
+# プラグインのビルドとリリースの設定。パスはリポジトリのルートからの相対パス
+out_dir = "dist"
+marketplace_path = ".claude-plugin/marketplace.json"
+license_path = "LICENSE"
+
+[mcp_servers.github]
+repository = "github/github-mcp-server"
+# renovate: datasource=github-releases depName=github/github-mcp-server
+version = "v2.4.2"
+local_path = "plugins/github-readonly"
+# 上流のリポジトリから取得する、同梱ライブラリのライセンス（git sparse-checkout のパターン）
+upstream_license_paths = ["/third-party/", "/third-party-licenses.*.md"]
+
+[mcp_servers.github.plugins.windows]
+name = "github-readonly-windows"
+description = "【Windows用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。"
+
+[mcp_servers.github.plugins.mac_apple_silicon]
+name = "github-readonly-mac-apple-silicon"
+description = "【Mac・Appleシリコン用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。"
+
+[mcp_servers.github.plugins.mac_intel]
+name = "github-readonly-mac-intel"
+description = "【Mac・Intel用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。"
