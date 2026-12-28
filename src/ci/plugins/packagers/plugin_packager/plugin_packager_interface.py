@@ -6,7 +6,7 @@ from pathlib import Path
 from entities.plugin_build import PluginBuild
 
 
-class PluginPackager(ABC):
+class PluginPackagerInterface(ABC):
     """プラグイン 1 つの配布物の zip を作る。"""
 
     @abstractmethod

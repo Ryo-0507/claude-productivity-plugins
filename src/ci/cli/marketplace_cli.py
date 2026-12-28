@@ -6,13 +6,13 @@ src/ci ディレクトリで python3 -m cli.marketplace_cli として実行す�
 import argparse
 from pathlib import Path
 
-from clients.release_client.github_releases_client import GithubReleasesClient
+from clients.github_client.github_client import GithubClient
 from entities.marketplace import Marketplace
 from entities.plugin_settings import PluginSettings
 from plugins.layers.plugin_layer.github_mcp_server_plugin_layer import GithubMcpServerPluginLayer
 from plugins.layers.plugin_layer.local_plugin_layer import LocalPluginLayer
 from plugins.packagers.plugin_packager.layered_plugin_packager import LayeredPluginPackager
-from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
+from plugins.packagers.plugin_packager.plugin_packager_interface import PluginPackagerInterface
 from services.github_release_service import GithubReleaseService
 from services.update_marketplace_service import UpdateMarketplaceService
 
@@ -45,13 +45,14 @@ def main() -> None:
 
     github_local_layer = LocalPluginLayer(REPO_ROOT / settings.mcp_servers.github.local_path,
                                           REPO_ROOT / settings.license_path)
-    packagers: list[PluginPackager] = [
+    github_mcp_server_client = GithubClient(settings.mcp_servers.github.repository)
+    packagers: list[PluginPackagerInterface] = [
         LayeredPluginPackager(
             settings.mcp_servers.github.plugins.windows.name,
             settings.mcp_servers.github.plugins.windows.description,
             github_local_layer,
             GithubMcpServerPluginLayer(
-                settings.mcp_servers.github.repository,
+                github_mcp_server_client,
                 settings.mcp_servers.github.version,
                 settings.mcp_servers.github.upstream_license_paths,
                 "windows",
@@ -62,7 +63,7 @@ def main() -> None:
             settings.mcp_servers.github.plugins.mac_apple_silicon.description,
             github_local_layer,
             GithubMcpServerPluginLayer(
-                settings.mcp_servers.github.repository,
+                github_mcp_server_client,
                 settings.mcp_servers.github.version,
                 settings.mcp_servers.github.upstream_license_paths,
                 "mac_apple_silicon",
@@ -73,7 +74,7 @@ def main() -> None:
             settings.mcp_servers.github.plugins.mac_intel.description,
             github_local_layer,
             GithubMcpServerPluginLayer(
-                settings.mcp_servers.github.repository,
+                github_mcp_server_client,
                 settings.mcp_servers.github.version,
                 settings.mcp_servers.github.upstream_license_paths,
                 "mac_intel",
@@ -83,14 +84,14 @@ def main() -> None:
 
     marketplace_path = REPO_ROOT / settings.marketplace_path
     marketplace = Marketplace.load(marketplace_path)
-    release_client = GithubReleasesClient(args.repo)
+    github_client = GithubClient(args.repo)
     out_dir = REPO_ROOT / settings.out_dir
 
     if args.command == "update":
         UpdateMarketplaceService(*packagers, marketplace=marketplace, marketplace_path=marketplace_path,
-                                 release_client=release_client, out_dir=out_dir).run()
+                                 github_client=github_client, out_dir=out_dir).run()
     elif args.command == "release":
-        GithubReleaseService(*packagers, marketplace=marketplace, release_client=release_client, out_dir=out_dir,
+        GithubReleaseService(*packagers, marketplace=marketplace, github_client=github_client, out_dir=out_dir,
                              target=args.target).run()
     else:
         raise ValueError(f"未対応のコマンドです: {args.command}")

@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 
-class PluginLayer(ABC):
+class PluginLayerInterface(ABC):
     """プラグインの中身の一部。取得元ごとに実装を分ける。"""
 
     @abstractmethod

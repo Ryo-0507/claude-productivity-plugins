@@ -2,28 +2,28 @@
 
 from pathlib import Path
 
-from clients.release_client.release_client import ReleaseClient
+from clients.github_client.github_client_interface import GithubClientInterface
 from entities.marketplace import Marketplace
-from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
+from plugins.packagers.plugin_packager.plugin_packager_interface import PluginPackagerInterface
 
 
 class GithubReleaseService:
     """全プラグインの zip を作り、marketplace.json と一致すれば、未公開のバージョンを公開する。"""
 
-    def __init__(self, *packagers: PluginPackager, marketplace: Marketplace, release_client: ReleaseClient,
-                 out_dir: Path, target: str):
+    def __init__(self, *packagers: PluginPackagerInterface, marketplace: Marketplace,
+                 github_client: GithubClientInterface, out_dir: Path, target: str):
         """使う部品と、読み書きする場所、タグを付けるコミットを指定する。
 
         Args:
             packagers: 配布するプラグインごとの packager。
             marketplace: ビルドした zip と照合するマーケットプレイス。
-            release_client: zip を置くリリース。
+            github_client: zip を置くリポジトリ。
             out_dir: zip の出力先ディレクトリ。
             target: リリースのタグを付けるコミット。
         """
         self._packagers = packagers
         self._marketplace = marketplace
-        self._release_client = release_client
+        self._github_client = github_client
         self._out_dir = out_dir
         self._target = target
 
@@ -38,5 +38,5 @@ class GithubReleaseService:
         versions = {version for build in builds if (version := self._marketplace.version_of(build.name))}
         # 待機中のリリースの実行が取り消されると、未公開のバージョンが複数残ることがある
         for version in sorted(versions):
-            if not self._release_client.exists(version):
-                self._release_client.create(version, self._target, zip_paths)
+            if not self._github_client.release_exists(version):
+                self._github_client.create_release(version, self._target, zip_paths)

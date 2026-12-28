@@ -5,11 +5,8 @@ import hashlib
 import io
 import json
 import os
-import shutil
-import subprocess
 import tarfile
 import tempfile
-import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -17,7 +14,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.types import PaginatedRequestParams, Tool
 
-from plugins.layers.plugin_layer.plugin_layer import PluginLayer
+from clients.github_client.github_client_interface import GithubClientInterface
+from plugins.layers.plugin_layer.plugin_layer_interface import PluginLayerInterface
 
 MCP_SERVER_NAME = "github"
 MCP_SERVER_ARGS = [
@@ -32,9 +30,11 @@ MCP_SERVER_ARGS = [
 ]
 GITHUB_TOKEN_ENV_VARS = ("GITHUB_PERSONAL_ACCESS_TOKEN", "GITHUB_TOKEN", "GH_TOKEN")
 CI_RUNNER_PLATFORM = "linux"
+# github-mcp-server の公式リリースを作るワークフロー
+RELEASE_WORKFLOW = ".github/workflows/goreleaser.yml"
 
 
-class GithubMcpServerPluginLayer(PluginLayer):
+class GithubMcpServerPluginLayer(PluginLayerInterface):
     """github-mcp-server の公式リリースから、実行ファイル・ライセンス・起動設定（.mcp.json）を書き出す。
 
     ダウンロードしたものは、公式のチェックサムとビルド来歴の証明（gh attestation）で検証してから使う。
@@ -54,18 +54,18 @@ class GithubMcpServerPluginLayer(PluginLayer):
         CI_RUNNER_PLATFORM: "github-mcp-server",
     }
 
-    def __init__(self, repository: str, version: str, paths: list[str], platform: str):
+    def __init__(self, github_client: GithubClientInterface, version: str, license_paths: list[str], platform: str):
         """同梱する github-mcp-server を指定する。
 
         Args:
-            repository: 上流の owner/repo。
+            github_client: 上流のリポジトリ。
             version: 上流のリリースのタグ（例: v1.2.3）。
-            paths: 上流のリポジトリから取得する、同梱ライブラリのライセンスのパス。git sparse-checkout のパターンで書く。
+            license_paths: 上流のリポジトリから取得する、同梱ライブラリのライセンスのパス。git sparse-checkout のパターンで書く。
             platform: 配布先の OS。ARCHIVE_NAMES のキー。
         """
-        self._repository = repository
+        self._github_client = github_client
         self._version = version
-        self._paths = paths
+        self._license_paths = license_paths
         self._platform = platform
 
     def build(self, destination: Path) -> None:
@@ -80,7 +80,9 @@ class GithubMcpServerPluginLayer(PluginLayer):
         license_dir = destination / "licenses" / "github-mcp-server"
         license_dir.mkdir(parents=True)
         (license_dir / "LICENSE").write_bytes(files["LICENSE"])
-        self._write_licenses(license_dir)
+        self._github_client.download_files(self._version, self._license_paths, license_dir)
+        if not (license_dir / "third-party").is_dir():
+            raise SystemExit(f"github-mcp-server {self._version} に third-party ディレクトリがありません")
         self._write_mcp_json(destination)
 
     def _fetch_verified_files(self, archive_name: str) -> dict[str, bytes]:
@@ -92,23 +94,10 @@ class GithubMcpServerPluginLayer(PluginLayer):
         Returns:
             {ファイル名: 中身}。
         """
-        archive = self._download_archive(archive_name)
+        archive = self._github_client.download_release_asset(self._version, archive_name)
         self._verify_checksum(archive_name, archive)
-        self._verify_attestation(archive_name, archive)
+        self._github_client.verify_release_asset_attestation(self._version, archive_name, archive, RELEASE_WORKFLOW)
         return self._extract_archive(archive_name, archive)
-
-    def _download_archive(self, archive_name: str) -> bytes:
-        """リリースの添付ファイルをダウンロードする。
-
-        Args:
-            archive_name: 添付ファイル名。
-
-        Returns:
-            ファイルの中身。
-        """
-        url = f"https://github.com/{self._repository}/releases/download/{self._version}/{archive_name}"
-        with urllib.request.urlopen(url, timeout=120) as res:
-            return res.read()
 
     def _verify_checksum(self, archive_name: str, archive: bytes) -> None:
         """公式のチェックサムと照合する。一致しなければ終了する。
@@ -118,27 +107,10 @@ class GithubMcpServerPluginLayer(PluginLayer):
             archive: アーカイブの中身。
         """
         checksums_name = f"github-mcp-server_{self._version.lstrip('v')}_checksums.txt"
-        checksum_lines = self._download_archive(checksums_name).decode().splitlines()
+        checksums = self._github_client.download_release_asset(self._version, checksums_name)
         actual = hashlib.sha256(archive).hexdigest()
-        if [actual, archive_name] not in [line.split() for line in checksum_lines]:
+        if [actual, archive_name] not in [line.split() for line in checksums.decode().splitlines()]:
             raise SystemExit(f"{archive_name} のチェックサムが公式の値と一致しません（取得値: {actual}）")
-
-    def _verify_attestation(self, archive_name: str, archive: bytes) -> None:
-        """公式のリリース用ワークフローがビルドしたことを gh で検証する。
-
-        Args:
-            archive_name: アーカイブのファイル名。
-            archive: アーカイブの中身。
-        """
-        signer_workflow = f"{self._repository}/.github/workflows/goreleaser.yml"
-        source_ref = f"refs/tags/{self._version}"
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / archive_name
-            path.write_bytes(archive)
-            subprocess.run(["gh", "attestation", "verify", str(path), "--repo", self._repository,
-                            "--signer-workflow", signer_workflow, "--source-ref", source_ref, "--format", "json"],
-                           check=True, stdout=subprocess.DEVNULL)
-        print(f"{archive_name}: ビルド来歴の証明を確認しました（{signer_workflow}, {source_ref}）")
 
     @staticmethod
     def _extract_archive(archive_name: str, archive: bytes) -> dict[str, bytes]:
@@ -175,24 +147,6 @@ class GithubMcpServerPluginLayer(PluginLayer):
         """
         path.write_bytes(data)
         path.chmod(0o755)
-
-    def _write_licenses(self, destination: Path) -> None:
-        """同梱ライブラリのライセンス一式を、上流のリポジトリから取得して書き出す。
-
-        Args:
-            destination: 出力先ディレクトリ。
-        """
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp) / "repo"
-            subprocess.run(["git", "-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1",
-                            "--branch", self._version, "--filter=blob:none", "--sparse",
-                            f"https://github.com/{self._repository}.git", str(repo)], check=True)
-            subprocess.run(["git", "-C", str(repo), "sparse-checkout", "set", "--no-cone", *self._paths], check=True)
-            if not (repo / "third-party").is_dir():
-                raise SystemExit(f"{self._repository} {self._version} に third-party ディレクトリがありません")
-            # 上流の実行権限は引き継がない
-            shutil.copytree(repo, destination, ignore=shutil.ignore_patterns(".git"), dirs_exist_ok=True,
-                            copy_function=shutil.copyfile)
 
     def _write_mcp_json(self, destination: Path) -> None:
         """Claude Code が github-mcp-server を起動するための .mcp.json を書き出す。

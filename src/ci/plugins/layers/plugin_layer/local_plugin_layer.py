@@ -3,10 +3,10 @@
 import shutil
 from pathlib import Path
 
-from plugins.layers.plugin_layer.plugin_layer import PluginLayer
+from plugins.layers.plugin_layer.plugin_layer_interface import PluginLayerInterface
 
 
-class LocalPluginLayer(PluginLayer):
+class LocalPluginLayer(PluginLayerInterface):
     """このリポジトリにあるディレクトリの中身とライセンスを、プラグインのルートにコピーする。"""
 
     def __init__(self, path: Path, license_path: Path):

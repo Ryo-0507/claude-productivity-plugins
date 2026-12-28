@@ -1,4 +1,4 @@
-"""PluginLayer を重ねて、プラグインの配布物の zip を作る。"""
+"""PluginLayerInterface を重ねて、プラグインの配布物の zip を作る。"""
 
 import hashlib
 import json
@@ -8,8 +8,8 @@ import zipfile
 from pathlib import Path
 
 from entities.plugin_build import PluginBuild
-from plugins.layers.plugin_layer.plugin_layer import PluginLayer
-from plugins.packagers.plugin_packager.plugin_packager import PluginPackager
+from plugins.layers.plugin_layer.plugin_layer_interface import PluginLayerInterface
+from plugins.packagers.plugin_packager.plugin_packager_interface import PluginPackagerInterface
 
 # リリース時にビルドし直した zip の sha256 を、PR で承認した値と照合するため
 FIXED_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
@@ -17,13 +17,13 @@ FIXED_ZIP_TIMESTAMP = (1980, 1, 1, 0, 0, 0)
 ZIP_CREATED_ON_UNIX = 3
 
 
-class LayeredPluginPackager(PluginPackager):
-    """PluginLayer を渡された順に 1 つのディレクトリへ書き出し、plugin.json を加えて zip にする。
+class LayeredPluginPackager(PluginPackagerInterface):
+    """PluginLayerInterface を渡された順に 1 つのディレクトリへ書き出し、plugin.json を加えて zip にする。
 
     同じ入力から同じバイト列の zip を作る。
     """
 
-    def __init__(self, name: str, description: str, *layers: PluginLayer):
+    def __init__(self, name: str, description: str, *layers: PluginLayerInterface):
         """プラグインの情報と、重ねるレイヤーを指定する。
 
         Args:
