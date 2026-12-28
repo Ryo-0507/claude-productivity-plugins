@@ -89,9 +89,11 @@ def main() -> None:
     if args.command == "update":
         UpdateMarketplaceService(*packagers, marketplace=marketplace, marketplace_path=marketplace_path,
                                  release_client=release_client, out_dir=out_dir).run()
-    else:
+    elif args.command == "release":
         GithubReleaseService(*packagers, marketplace=marketplace, release_client=release_client, out_dir=out_dir,
                              target=args.target).run()
+    else:
+        raise ValueError(f"未対応のコマンドです: {args.command}")
 
 
 if __name__ == "__main__":
