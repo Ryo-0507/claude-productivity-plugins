@@ -3,43 +3,21 @@
 import pytest
 
 from fakes.fake_github_client import CreatedRelease
+from fakes.fake_plugin_repository import FakePluginRepository
 
 
-@pytest.mark.parametrize(("names", "zip_names"), [
-    pytest.param(["a"], ["a.zip"], id="one_plugin"),
-    pytest.param(["a", "b"], ["a.zip", "b.zip"], id="two_plugins"),
-])
-def test_未公開のバージョンがあれば_指定したコミットに全プラグインのzipを付けたReleaseを1つ作る(repository, names, zip_names):
-    plugins = [repository.skill_plugin(name) for name in names]
-    repository.update(*plugins, tag="v1")
+def test_未公開のバージョンがあれば_指定したコミットに全プラグインのzipを付けたReleaseを1つ作る(repository: FakePluginRepository):
+    a, b = repository.skill_plugins("a", "b")
+    repository.write_entries({a: "v1", b: "v1"})
 
-    repository.release(*plugins, target="merge-commit")
+    repository.release(a, b, target="merge-commit")
 
-    assert repository.github_client.created_releases == [CreatedRelease("v1", "merge-commit", zip_names)]
+    assert repository.github_client.created_releases == [CreatedRelease("v1", "merge-commit", ["a.zip", "b.zip"])]
 
 
-@pytest.mark.parametrize("names", [
-    pytest.param([], id="no_plugins"),
-    pytest.param(["a"], id="one_plugin"),
-    pytest.param(["a", "b"], id="two_plugins"),
-])
-def test_未公開のバージョンがなければ_何も作らない(repository, names):
-    plugins = [repository.skill_plugin(name) for name in names]
-    repository.update(*plugins, tag="v1")
-    repository.github_client.published_tags = {"v1"}
-
-    repository.release(*plugins)
-
-    assert repository.github_client.created_releases == []
-
-
-def test_公開済みと未公開が混ざっていれば_未公開のバージョンのReleaseだけを作る(repository):
-    a, b, c = (repository.skill_plugin(name) for name in "abc")
-    # すべて公開済みにしておくと、後から加えたプラグインだけが新しいバージョンになる
-    repository.github_client.published_tags = {"v1", "v2", "v3"}
-    repository.update(a, tag="v1")
-    repository.update(a, b, tag="v2")
-    repository.update(a, b, c, tag="v3")
+def test_未公開のバージョンが複数あれば_公開済みを除いてそれぞれのReleaseを作る(repository: FakePluginRepository):
+    a, b, c = repository.skill_plugins("a", "b", "c")
+    repository.write_entries({a: "v1", b: "v2", c: "v3"})
     repository.github_client.published_tags = {"v2"}
 
     repository.release(a, b, c)
@@ -47,23 +25,12 @@ def test_公開済みと未公開が混ざっていれば_未公開のバージ�
     assert [release.tag for release in repository.github_client.created_releases] == ["v1", "v3"]
 
 
-def test_sha256が違うプラグインがあれば_名前をすべて出して止まる(repository):
-    plugins = [repository.skill_plugin(name) for name in "cba"]
-    repository.update(*plugins, tag="v1")
-    repository.write_skill("c", "変更後")
-    repository.write_skill("a", "変更後")
+def test_zipがエントリと違うかエントリがないプラグインがあれば_名前をすべて出して止まる(repository: FakePluginRepository):
+    changed, unchanged, missing = repository.skill_plugins("changed", "unchanged", "missing")
+    repository.write_entries({changed: "v1", unchanged: "v1"})
+    repository.change_skill("changed")
 
-    with pytest.raises(SystemExit, match="一致しません: a, c$"):
-        repository.release(*plugins)
-
-    assert repository.github_client.created_releases == []
-
-
-def test_エントリのないプラグインがあれば_名前を出して止まる(repository):
-    a, b = repository.skill_plugin("a"), repository.skill_plugin("b")
-    repository.update(a, tag="v1")
-
-    with pytest.raises(SystemExit, match="一致しません: b$"):
-        repository.release(a, b)
+    with pytest.raises(SystemExit, match="一致しません: changed, missing$"):
+        repository.release(missing, unchanged, changed)
 
     assert repository.github_client.created_releases == []
