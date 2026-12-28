@@ -10,7 +10,7 @@ import pytest
 from fakes.fake_github_client import FakeGithubClient
 from fakes.fake_github_mcp_server_release import (
     CHECKSUMS_NAME, LICENSE_PATHS, LINUX_ARCHIVE_NAME, MAC_ARM_EXECUTABLE, MAC_INTEL_EXECUTABLE, READ_TOOL, VERSION,
-    WINDOWS_EXECUTABLE, tool, upstream_with_tools,
+    UNKNOWN_TOOL, WINDOWS_EXECUTABLE, WRITE_TOOL, upstream_with_tools,
 )
 from plugins.layers.plugin_layer.github_mcp_server_plugin_layer import GithubMcpServerPluginLayer
 from plugins.packagers.plugin_packager.layered_plugin_packager import LayeredPluginPackager
@@ -32,9 +32,17 @@ def github_plugin(repository, upstream: FakeGithubClient, platform: str = "windo
 
 
 class Testエントリの更新:
-    @pytest.mark.parametrize("published_tags", [{"v1"}, set()], ids=["published", "unpublished"])
-    def test_中身が変わらなければ_marketplace_jsonを書き換えない(self, repository, published_tags):
-        plugins = [repository.skill_plugin("a"), repository.skill_plugin("b")]
+    @pytest.mark.parametrize("names", [
+        pytest.param([], id="no_plugins"),
+        pytest.param(["a"], id="one_plugin"),
+        pytest.param(["a", "b"], id="two_plugins"),
+    ])
+    @pytest.mark.parametrize("published_tags", [
+        pytest.param({"v1"}, id="published"),
+        pytest.param(set(), id="unpublished"),
+    ])
+    def test_中身が変わらなければ_marketplace_jsonを書き換えない(self, repository, published_tags, names):
+        plugins = [repository.skill_plugin(name) for name in names]
         repository.update(*plugins, tag="v1")
         repository.github_client.published_tags = published_tags
         before = repository.marketplace_path.read_bytes()
@@ -171,11 +179,19 @@ class TestGithubMcpServerの検査:
             repository.update(github_plugin(repository, upstream), tag="v1")
         assert repository.marketplace_path.read_bytes() == before
 
-    def test_チェックサムが公式の値と違えば_止まる(self, repository):
+    @pytest.mark.parametrize("checksums", [
+        pytest.param("", id="empty"),
+        pytest.param(f"{{one_character_off}}  {LINUX_ARCHIVE_NAME}", id="one_character_off"),
+        pytest.param("{correct}  github-mcp-server_Darwin_arm64.tar.gz", id="only_for_other_file"),
+    ])
+    def test_チェックサムが公式の値と違えば_止まる(self, repository, checksums):
         upstream = upstream_with_tools([READ_TOOL])
-        upstream.assets[CHECKSUMS_NAME] = f"{'0' * 64}  {LINUX_ARCHIVE_NAME}\n".encode()
+        correct = hashlib.sha256(upstream.assets[LINUX_ARCHIVE_NAME]).hexdigest()
+        one_character_off = correct[:-1] + ("1" if correct[-1] == "0" else "0")
+        upstream.assets[CHECKSUMS_NAME] = checksums.format(
+            correct=correct, one_character_off=one_character_off).encode()
 
-        self.assert_stops(repository, upstream, SystemExit, "チェックサムが公式の値と一致しません")
+        self.assert_stops(repository, upstream, SystemExit, f"^{LINUX_ARCHIVE_NAME} のチェックサムが公式の値と一致しません")
 
     def test_公式のワークフローがビルドしたと証明できなければ_止まる(self, repository):
         upstream = upstream_with_tools([READ_TOOL])
@@ -192,13 +208,16 @@ class TestGithubMcpServerの検査:
     def test_ツールが1つもなければ_止まる(self, repository):
         self.assert_stops(repository, upstream_with_tools([]), SystemExit, "ツールが 1 つも提供されていません")
 
-    @pytest.mark.parametrize("tool_pages", [
-        [[READ_TOOL, tool("bad_tool", {"readOnlyHint": False})]],
-        [[READ_TOOL, tool("bad_tool", None)]],
-        [[READ_TOOL], [tool("bad_tool", {"readOnlyHint": False})]],
-    ], ids=["writable", "no_annotations", "second_page"])
-    def test_読み取り専用と確認できないツールがあれば_名前を出して止まる(self, repository, tool_pages):
-        self.assert_stops(repository, upstream_with_tools(*tool_pages), SystemExit, "含まれています: bad_tool$")
+    @pytest.mark.parametrize(("tool_pages", "reported_names"), [
+        pytest.param([[READ_TOOL, WRITE_TOOL]], "write_tool", id="writable"),
+        pytest.param([[READ_TOOL, UNKNOWN_TOOL]], "unknown_tool", id="no_annotations"),
+        pytest.param([[WRITE_TOOL, READ_TOOL, UNKNOWN_TOOL]], "write_tool, unknown_tool", id="two_tools"),
+        pytest.param([[READ_TOOL], [WRITE_TOOL]], "write_tool", id="last_of_two_pages"),
+        pytest.param([[READ_TOOL], [WRITE_TOOL], [READ_TOOL]], "write_tool", id="middle_of_three_pages"),
+        pytest.param([[READ_TOOL], [READ_TOOL], [WRITE_TOOL]], "write_tool", id="last_of_three_pages"),
+    ])
+    def test_読み取り専用と確認できないツールがあれば_名前をすべて出して止まる(self, repository, tool_pages, reported_names):
+        self.assert_stops(repository, upstream_with_tools(*tool_pages), SystemExit, f"含まれています: {reported_names}$")
 
     @pytest.mark.parametrize("name", ["GITHUB_PERSONAL_ACCESS_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"])
     def test_環境変数にGitHubのトークンがあっても_MCPサーバーに渡さない(self, repository, monkeypatch, name):

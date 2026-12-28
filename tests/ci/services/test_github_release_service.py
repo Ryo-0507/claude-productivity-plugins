@@ -5,21 +5,30 @@ import pytest
 from fakes.fake_github_client import CreatedRelease
 
 
-def test_未公開のバージョンがあれば_指定したコミットに全プラグインのzipを付けたReleaseを1つ作る(repository):
-    plugins = [repository.skill_plugin("a"), repository.skill_plugin("b")]
+@pytest.mark.parametrize(("names", "zip_names"), [
+    pytest.param(["a"], ["a.zip"], id="one_plugin"),
+    pytest.param(["a", "b"], ["a.zip", "b.zip"], id="two_plugins"),
+])
+def test_未公開のバージョンがあれば_指定したコミットに全プラグインのzipを付けたReleaseを1つ作る(repository, names, zip_names):
+    plugins = [repository.skill_plugin(name) for name in names]
     repository.update(*plugins, tag="v1")
 
     repository.release(*plugins, target="merge-commit")
 
-    assert repository.github_client.created_releases == [CreatedRelease("v1", "merge-commit", ["a.zip", "b.zip"])]
+    assert repository.github_client.created_releases == [CreatedRelease("v1", "merge-commit", zip_names)]
 
 
-def test_すべて公開済みなら_何も作らない(repository):
-    plugin = repository.skill_plugin("a")
-    repository.update(plugin, tag="v1")
+@pytest.mark.parametrize("names", [
+    pytest.param([], id="no_plugins"),
+    pytest.param(["a"], id="one_plugin"),
+    pytest.param(["a", "b"], id="two_plugins"),
+])
+def test_未公開のバージョンがなければ_何も作らない(repository, names):
+    plugins = [repository.skill_plugin(name) for name in names]
+    repository.update(*plugins, tag="v1")
     repository.github_client.published_tags = {"v1"}
 
-    repository.release(plugin)
+    repository.release(*plugins)
 
     assert repository.github_client.created_releases == []
 

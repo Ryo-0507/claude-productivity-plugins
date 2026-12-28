@@ -32,6 +32,8 @@ def tool(name: str, annotations: dict | None) -> dict:
 
 
 READ_TOOL = tool("read_tool", {"readOnlyHint": True})
+WRITE_TOOL = tool("write_tool", {"readOnlyHint": False})
+UNKNOWN_TOOL = tool("unknown_tool", None)
 
 
 def upstream_with_tools(*tool_pages: list[dict]) -> FakeGithubClient:
