@@ -31,12 +31,9 @@ def github_plugin(repository, upstream: FakeGithubClient, platform: str = "windo
                                  GithubMcpServerPluginLayer(upstream, VERSION, LICENSE_PATHS, platform))
 
 
-class TestEntries:
-    """どのエントリを新しいバージョンに向けるか。"""
-
+class Testエントリの更新:
     @pytest.mark.parametrize("published_tags", [{"v1"}, set()], ids=["published", "unpublished"])
-    def test_keeps_marketplace_when_nothing_changed(self, repository, published_tags):
-        """中身が変わらなければ、公開済みでも未公開でも marketplace.json を書き換えない。"""
+    def test_中身が変わらなければ_marketplace_jsonを書き換えない(self, repository, published_tags):
         plugins = [repository.skill_plugin("a"), repository.skill_plugin("b")]
         repository.update(*plugins, tag="v1")
         repository.github_client.published_tags = published_tags
@@ -46,8 +43,7 @@ class TestEntries:
 
         assert repository.marketplace_path.read_bytes() == before
 
-    def test_updates_only_changed_plugin_when_others_are_published(self, repository):
-        """残りが公開済みなら、中身が変わったプラグインだけを新しいバージョンに向ける。"""
+    def test_残りが公開済みなら_変わったプラグインだけを新しいバージョンに向ける(self, repository):
         plugins = [repository.skill_plugin("a"), repository.skill_plugin("b")]
         repository.update(*plugins, tag="v1")
         repository.github_client.published_tags = {"v1"}
@@ -57,8 +53,7 @@ class TestEntries:
 
         assert repository.versions() == [("a", "v2"), ("b", "v1")]
 
-    def test_updates_unpublished_plugins_together(self, repository):
-        """残りが未公開なら、中身が変わっていないプラグインも同じバージョンに向ける。"""
+    def test_残りが未公開なら_変わっていないプラグインも同じバージョンに向ける(self, repository):
         plugins = [repository.skill_plugin("a"), repository.skill_plugin("b")]
         repository.update(*plugins, tag="v1")
         repository.write_skill("a", "変更後")
@@ -67,8 +62,7 @@ class TestEntries:
 
         assert repository.versions() == [("a", "v2"), ("b", "v2")]
 
-    def test_appends_new_plugin(self, repository):
-        """エントリのないプラグインは末尾に加え、既存の並び順を変えない。"""
+    def test_エントリのないプラグインは_既存の並び順を変えずに末尾に加える(self, repository):
         b, c = repository.skill_plugin("b"), repository.skill_plugin("c")
         repository.update(b, c, tag="v1")
         repository.github_client.published_tags = {"v1"}
@@ -77,8 +71,7 @@ class TestEntries:
 
         assert repository.versions() == [("b", "v1"), ("c", "v1"), ("a", "v2")]
 
-    def test_keeps_entry_of_plugin_not_built(self, repository):
-        """ビルド対象にないプラグインのエントリを残す。"""
+    def test_ビルド対象にないプラグインのエントリは_そのまま残す(self, repository):
         a, b = repository.skill_plugin("a"), repository.skill_plugin("b")
         repository.update(a, b, tag="v1")
         repository.write_skill("b", "変更後")
@@ -87,8 +80,7 @@ class TestEntries:
 
         assert repository.versions() == [("a", "v1"), ("b", "v2")]
 
-    def test_builds_same_zip_from_same_content(self, repository):
-        """ファイルの日時だけが変わっても、中身が変わったとは扱わない。"""
+    def test_ファイルの日時だけが変わっても_中身が変わったとは扱わない(self, repository):
         plugin = repository.skill_plugin("a")
         repository.update(plugin, tag="v1")
         for path in repository.marketplace_path.parent.rglob("*"):
@@ -99,11 +91,8 @@ class TestEntries:
         assert repository.versions() == [("a", "v1")]
 
 
-class TestContents:
-    """zip とエントリの中身。"""
-
-    def test_packages_skill_only_plugin(self, repository):
-        """MCP サーバーのないプラグインも zip にして、エントリを加える。"""
+class Testzipとエントリの中身:
+    def test_MCPサーバーのないプラグインも_zipにしてエントリを加える(self, repository):
         repository.update(repository.skill_plugin("a"), tag="v1")
 
         zip_path = repository.out_dir / "a.zip"
@@ -125,8 +114,7 @@ class TestContents:
             }],
         }
 
-    def test_saves_japanese_as_is(self, repository):
-        """日本語をエスケープせずに保存する。"""
+    def test_日本語は_エスケープせずに保存する(self, repository):
         repository.update(repository.skill_plugin("a"), tag="v1")
 
         assert '"description": "a の説明"' in repository.marketplace_path.read_text(encoding="utf-8")
@@ -136,8 +124,8 @@ class TestContents:
         ("mac_apple_silicon", "github-mcp-server", MAC_ARM_EXECUTABLE),
         ("mac_intel", "github-mcp-server", MAC_INTEL_EXECUTABLE),
     ])
-    def test_packages_github_mcp_server(self, repository, platform, executable_name, executable):
-        """配布先の OS 用の実行ファイル・ライセンス・起動設定を入れる。"""
+    def test_github_mcp_serverのプラグインには_配布先のOS用の実行ファイルとライセンスと起動設定を入れる(
+            self, repository, platform, executable_name, executable):
         upstream = upstream_with_tools([READ_TOOL], [READ_TOOL])
 
         repository.update(github_plugin(repository, upstream, platform), tag="v1")
@@ -167,9 +155,7 @@ class TestContents:
         assert {"--read-only", "--lockdown-mode"} <= set(server["args"])
 
 
-class TestGithubMcpServerVerification:
-    """github-mcp-server に問題があれば、marketplace.json を書き換えずに止まる。"""
-
+class TestGithubMcpServerの検査:
     @staticmethod
     def assert_stops(repository, upstream: FakeGithubClient, error: type[BaseException], message: str) -> None:
         """更新が止まり、marketplace.json が変わらないことを確かめる。
@@ -185,29 +171,25 @@ class TestGithubMcpServerVerification:
             repository.update(github_plugin(repository, upstream), tag="v1")
         assert repository.marketplace_path.read_bytes() == before
 
-    def test_stops_when_checksum_does_not_match(self, repository):
-        """公式のチェックサムと違うアーカイブを使わない。"""
+    def test_チェックサムが公式の値と違えば_止まる(self, repository):
         upstream = upstream_with_tools([READ_TOOL])
         upstream.assets[CHECKSUMS_NAME] = f"{'0' * 64}  {LINUX_ARCHIVE_NAME}\n".encode()
 
         self.assert_stops(repository, upstream, SystemExit, "チェックサムが公式の値と一致しません")
 
-    def test_stops_when_attestation_is_invalid(self, repository):
-        """公式のリリース用ワークフローがビルドしたと証明できないアーカイブを使わない。"""
+    def test_公式のワークフローがビルドしたと証明できなければ_止まる(self, repository):
         upstream = upstream_with_tools([READ_TOOL])
         upstream.attested_workflow = ".github/workflows/other.yml"
 
         self.assert_stops(repository, upstream, RuntimeError, "ビルド来歴を検証できません")
 
-    def test_stops_when_library_licenses_are_missing(self, repository):
-        """github-mcp-server が使うライブラリのライセンスがないまま配布しない。"""
+    def test_同梱ライブラリのライセンスがなければ_止まる(self, repository):
         upstream = upstream_with_tools([READ_TOOL])
         upstream.files = {}
 
         self.assert_stops(repository, upstream, SystemExit, "third-party ディレクトリがありません")
 
-    def test_stops_when_no_tools_are_provided(self, repository):
-        """ツールが 1 つもなければ止まる。"""
+    def test_ツールが1つもなければ_止まる(self, repository):
         self.assert_stops(repository, upstream_with_tools([]), SystemExit, "ツールが 1 つも提供されていません")
 
     @pytest.mark.parametrize("tool_pages", [
@@ -215,13 +197,11 @@ class TestGithubMcpServerVerification:
         [[READ_TOOL, tool("bad_tool", None)]],
         [[READ_TOOL], [tool("bad_tool", {"readOnlyHint": False})]],
     ], ids=["writable", "no_annotations", "second_page"])
-    def test_stops_when_tool_is_not_read_only(self, repository, tool_pages):
-        """読み取り専用と確認できないツールがあれば、その名前を出して止まる。"""
+    def test_読み取り専用と確認できないツールがあれば_名前を出して止まる(self, repository, tool_pages):
         self.assert_stops(repository, upstream_with_tools(*tool_pages), SystemExit, "含まれています: bad_tool$")
 
     @pytest.mark.parametrize("name", ["GITHUB_PERSONAL_ACCESS_TOKEN", "GITHUB_TOKEN", "GH_TOKEN"])
-    def test_does_not_pass_token_to_mcp_server(self, repository, monkeypatch, name):
-        """環境変数に GitHub のトークンがあっても、MCP サーバーに渡さない。"""
+    def test_環境変数にGitHubのトークンがあっても_MCPサーバーに渡さない(self, repository, monkeypatch, name):
         monkeypatch.setenv(name, "secret")
 
         repository.update(github_plugin(repository, upstream_with_tools([READ_TOOL])), tag="v1")
