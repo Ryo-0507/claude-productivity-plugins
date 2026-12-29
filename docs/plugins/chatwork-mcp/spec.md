@@ -1,7 +1,6 @@
 # chatwork プラグイン
 
 Claude Code から Chatwork を操作できるようにするプラグイン。
-更新・リリース・配信の流れは [MCP プラグインのリリース運用](../../operations/mcp-plugin-release.md) に従う。
 
 ## 目的
 
@@ -14,14 +13,18 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 
 ## 配布物
 
+- プラグインの中身を `plugins/chatwork` に置き、`marketplace.json` から直接参照する
+- main にマージすると配信される。zip のビルドと GitHub Release の公開はしない
+
 ### chatwork-mcp-server
 
-- [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を同梱する
-- 同梱バージョンの記載場所：`src/ci/plugins.toml`
+- npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を使う
+- プラグインには同梱せず、起動用スクリプトが初回の起動時に npm から取得する
+  - claude.ai から同期したプラグインでは、Claude Code による依存パッケージの自動インストールが動かないため
+- 取得するバージョンとハッシュの記載場所：`plugins/chatwork/package-lock.json`
 - 待機期間：3 日
-- 実行には、環境に入っている Node.js（20 以上）を使う
-  - 1 つのプラグインをクラウドと PC の両方で使うため、OS ごとに異なる Node.js は同梱しない
-  - クラウドセッションには Node.js が最初から入っている。PC では利用者が入れる
+- 実行には、環境に入っている Node.js（20 以上）と npm を使う
+  - クラウドセッションには最初から入っている。PC では利用者が入れる
 
 ### 認証
 
@@ -37,11 +40,10 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 - オフのツールは Claude に見せず、呼び出しも拒否する
 - 参照用のツールは常に使える
 
-## ビルドと検証
+## 検証
 
-- chatwork-mcp-server を取得して配布物に加え、配布してよいかを自動でチェックする
+- バージョンの更新やプラグインの修正の PR で、配布してよいかを自動でチェックする
 - 自動チェックの内容
-  - 公式のチェックサムとの照合
   - ビルド来歴の証明（provenance）の検証
   - すべてのツールが、「常に使える」かスイッチのどれかに分類されていること
 
