@@ -8,10 +8,10 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "各 MCP プラグインに同梱する上流のバージョン（src/ci/plugins.toml の `# renovate:` コメントの次の行）",
-      "managerFilePatterns": ["/^src/ci/plugins\\.toml$/"],
+      "description": "各 MCP プラグインが取得するファイルのバージョン（`# renovate:` コメントの次の行）",
+      "managerFilePatterns": ["/^src/ci/update_.+_assets\\.sh$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nversion = \"(?<currentValue>[^\"]+)\""
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+=\"(?<currentValue>[^\"]+)\""
       ]
     }
   ],
@@ -22,11 +22,6 @@
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
-    },
-    {
-      "description": "公開から 3 日経ったバージョンだけを対象にする",
-      "matchManagers": ["pip_requirements"],
-      "minimumReleaseAge": "3 days"
     }
   ]
 }

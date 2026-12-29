@@ -3,10 +3,8 @@ name: mcp-plugin-test
 on:
   pull_request:
     paths:
-      - src/ci/**
-      - tests/ci/**
-      - requirements*.txt
-      - pyproject.toml
+      - plugins/**
+      - tests/plugins/**
       - .github/workflows/mcp-plugin-test.yml
 
 permissions:
@@ -18,18 +16,16 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.15"
-
-      - name: テストに使うライブラリをインストールする
-        run: pip install -r requirements-dev.txt
-
-      - name: テストを実行し、カバレッジを確かめる
-        run: pytest --cov
+      - name: github-readonly プラグインを起動し、使えるツールを確かめる
+        run: node --test tests/plugins/github-readonly/start.test.mjs
