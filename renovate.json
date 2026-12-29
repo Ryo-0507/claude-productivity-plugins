@@ -22,6 +22,11 @@
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
+    },
+    {
+      "description": "公開から 3 日経ったバージョンだけを対象にする",
+      "matchManagers": ["pip_requirements"],
+      "minimumReleaseAge": "3 days"
     }
   ]
 }

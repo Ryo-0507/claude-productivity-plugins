@@ -3,7 +3,15 @@
 
 cd "$CLAUDE_PROJECT_DIR" || exit 2
 
-if ! output=$(node --test tests/plugins/*/*.test.mjs 2>&1); then
+python=.venv/bin/python
+[ -x "$python" ] || python=python3
+
+if ! "$python" -c "import pytest" 2>/dev/null; then
+  echo "テスト用のライブラリがないため、コミットを止めました。python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt を実行してください" >&2
+  exit 2
+fi
+
+if ! output=$("$python" -m pytest -q 2>&1); then
   echo "テストが失敗したため、コミットを止めました" >&2
   echo "$output" >&2
   exit 2

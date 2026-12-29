@@ -5,6 +5,7 @@ on:
     paths:
       - plugins/**
       - tests/plugins/**
+      - requirements-dev.txt
       - .github/workflows/mcp-plugin-test.yml
 
 permissions:
@@ -27,5 +28,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: github-readonly プラグインを起動し、使えるツールを確かめる
-        run: node --test tests/plugins/github-readonly/start.test.mjs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: テストに使うライブラリをインストールする
+        run: pip install -r requirements-dev.txt
+
+      - name: 各プラグインを起動し、使えるツールを確かめる
+        run: pytest

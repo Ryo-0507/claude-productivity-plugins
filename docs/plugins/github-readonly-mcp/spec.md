@@ -45,7 +45,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 - 公式のチェックサムとビルド来歴の証明（attestation）を検証し、`assets.txt` を作り直す
 
-### tests/plugins/github-readonly/start.test.mjs
+### tests/plugins/github-readonly/test_start.py
 
 - 対象 OS で起動し、書き込み用のツールが 0 個であることを確かめる
 
