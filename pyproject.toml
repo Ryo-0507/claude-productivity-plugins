@@ -1,5 +1,5 @@
 [tool.pytest.ini_options]
-testpaths = ["tests/ci"]
+testpaths = ["tests"]
 pythonpath = ["src/ci", "tests/ci"]
 addopts = ["--import-mode=importlib"]
 

@@ -36,7 +36,10 @@ jobs:
       - name: ビルドに使うライブラリをインストールする
         run: pip install -r requirements.txt
 
-      - name: 取得するファイルの一覧を作り直し、中身が変わったプラグインを新しいバージョンに向ける
+      - name: chatwork プラグインが取得するファイルの一覧を作り直す
+        run: src/ci/update_chatwork_assets.sh
+
+      - name: 各プラグインをビルドし、中身が変わったプラグインを新しいバージョンに向ける
         working-directory: src/ci
         run: python3 -m cli.marketplace_cli update --repo "$GITHUB_REPOSITORY"
 

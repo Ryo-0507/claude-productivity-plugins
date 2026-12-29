@@ -60,45 +60,13 @@ class McpServerSetting:
 
 
 @dataclass(frozen=True)
-class NodeSetting:
-    """MCP サーバーを動かす Node.js の設定。"""
-    version: str
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "NodeSetting":
-        return cls(version=data["version"])
-
-
-@dataclass(frozen=True)
-class ChatworkMcpServerSetting:
-    """初回の起動時に取得する chatwork-mcp-server の設定。"""
-    repository: str
-    package: str
-    version: str
-    assets_path: str
-    node: NodeSetting
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ChatworkMcpServerSetting":
-        return cls(
-            repository=data["repository"],
-            package=data["package"],
-            version=data["version"],
-            assets_path=data["assets_path"],
-            node=NodeSetting.from_dict(data["node"]),
-        )
-
-
-@dataclass(frozen=True)
 class McpServersSetting:
-    """MCP サーバーごとの設定。"""
-    chatwork: ChatworkMcpServerSetting
+    """同梱する MCP サーバーごとの設定。"""
     github: McpServerSetting
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "McpServersSetting":
         return cls(
-            chatwork=ChatworkMcpServerSetting.from_dict(data["chatwork"]),
             github=McpServerSetting.from_dict(data["github"]),
         )
 

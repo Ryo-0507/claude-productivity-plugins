@@ -3,18 +3,6 @@ out_dir = "dist"
 marketplace_path = ".claude-plugin/marketplace.json"
 license_path = "LICENSE"
 
-[mcp_servers.chatwork]
-repository = "chatwork/chatwork-mcp-server"
-package = "@chatwork/mcp-server"
-# renovate: datasource=npm depName=@chatwork/mcp-server
-version = "1.0.0"
-# 初回の起動時に取得するファイルの一覧。CI が書き換える
-assets_path = "plugins/chatwork/bootstrap/assets.txt"
-
-[mcp_servers.chatwork.node]
-# renovate: datasource=node-version depName=node
-version = "24.24.0"
-
 [mcp_servers.github]
 repository = "github/github-mcp-server"
 # renovate: datasource=github-releases depName=github/github-mcp-server
