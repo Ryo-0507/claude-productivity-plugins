@@ -16,6 +16,6 @@ if not defined asset_url (
 set "server=%CLAUDE_PLUGIN_DATA%\%asset_sha256%.exe"
 set "PSModulePath="
 if not exist "%server%" (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prepare.ps1" "%asset_url%" "%asset_sha256%" "%asset_executable%" "%server%" < nul >&2 || exit /b 1
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prepare.ps1" "%asset_url%" "%asset_sha256%" "%asset_executable%" "%server%" < nul >&2
 )
 "%server%" %*
