@@ -13,6 +13,12 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 - npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を使う
 - 待機期間：3 日
 
+### Node.js
+
+- chatwork-mcp-server を動かすために使う
+- PC では、プラグインが初回の起動時に [nodejs.org](https://nodejs.org/) から取得する。利用者が入れた Node.js は使わず、変更もしない
+- 待機期間：3 日
+
 ## 認証
 
 - 利用者が発行した Chatwork の API トークンを使う
@@ -54,6 +60,4 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 
 - クラウドセッション
 - Windows
-  - Node.js（20 以上）と npm を、利用者が入れておく
 - Mac
-  - Node.js（20 以上）と npm を、利用者が入れておく
