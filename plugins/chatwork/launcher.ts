@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
-import { enabledTools } from "./enabled-tools.mjs";
-import { installServer } from "./install-server.mjs";
+import { enabledTools } from "./enabled-tools.ts";
+import { installServer } from "./install-server.ts";
 
 const CLOUD_PLACEHOLDER_TOKEN = "replaced-by-network-secret";
 
@@ -11,11 +11,11 @@ if (env.CLAUDE_CODE_REMOTE === "true") {
 }
 
 const tools = enabledTools(process.env);
-const server = spawn(process.execPath, [await installServer(process.env.CLAUDE_PLUGIN_DATA)], {
+const server = spawn(process.execPath, [await installServer(process.env.CLAUDE_PLUGIN_DATA!)], {
   stdio: ["pipe", "pipe", "inherit"],
   env,
 });
-const reply = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
+const reply = (message: object) => process.stdout.write(`${JSON.stringify(message)}\n`);
 
 createInterface({ input: process.stdin })
   .on("line", (line) => {
@@ -32,7 +32,7 @@ createInterface({ input: process.stdin })
 createInterface({ input: server.stdout }).on("line", (line) => {
   const message = JSON.parse(line);
   if (message.result?.tools) {
-    message.result.tools = message.result.tools.filter(({ name }) => tools.has(name));
+    message.result.tools = message.result.tools.filter(({ name }: { name: string }) => tools.has(name));
   }
   reply(message);
 });

@@ -50,17 +50,8 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
       CHATWORK_ALLOW_DELETE=false
       ```
 
-    - 各スイッチの対象
-
-      | 環境変数 | 対象 |
-      |---|---|
-      | `CHATWORK_ALLOW_POST` | メッセージの投稿・編集 |
-      | `CHATWORK_ALLOW_TASK` | タスクの作成・完了 |
-      | `CHATWORK_ALLOW_READ_STATUS` | メッセージの既読・未読の変更 |
-      | `CHATWORK_ALLOW_MANAGE` | ルームの作成・変更、メンバーと招待リンクの管理、コンタクト承認依頼への対応 |
-      | `CHATWORK_ALLOW_DELETE` | ルームの削除・退席、メッセージと招待リンクの削除 |
-
   - PC：プラグインの設定
+- 各スイッチの対象の記載場所：`plugins/chatwork/.claude-plugin/plugin.json`
 - オフのツールは Claude に見せず、呼び出しも拒否する
 - 参照用のツールは常に使える
 
@@ -71,8 +62,8 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
   - ビルド来歴の証明（provenance）の検証
   - すべてのツールが、「常に使える」かスイッチのどれかに分類されていること
 
-## 対象環境
+## 対象 OS
 
-- クラウドセッション
-- Windows
-- Mac
+- Windows（x64・ARM）
+- Mac（Apple Silicon・Intel）
+- Linux（x64）

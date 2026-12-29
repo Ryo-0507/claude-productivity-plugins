@@ -1,6 +1,3 @@
-# 各プラグインが初回の起動時に取得するファイル。表の名前は plugins/ のディレクトリ名、assets のキーは実行環境の名前か MCP サーバーの名前
-# checksums があれば公式のチェックサムを、release_workflow があればビルド来歴の証明を検証する。少なくとも片方が必要
-
 [[chatwork]]
 # renovate: datasource=node-version depName=node
 version = "24.24.0"

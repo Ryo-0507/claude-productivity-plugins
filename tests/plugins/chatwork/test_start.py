@@ -12,14 +12,13 @@ import pytest
 PLUGIN_ROOT = Path(__file__).resolve().parents[3] / "plugins" / "chatwork"
 SWITCHES = json.loads((PLUGIN_ROOT / "tools.json").read_text(encoding="utf-8"))
 ALWAYS_ON = SWITCHES.pop("always_on")
-DEFAULT_SWITCHES = ["allow_post", "allow_task", "allow_read_status"]
-SETTINGS_ALL_OFF = {f"PLUGIN_SETTING_{switch.upper()}": "false" for switch in SWITCHES}
+MCP_SERVER = json.loads((PLUGIN_ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["chatwork"]
 ONE_DAY = 24 * 60 * 60
 
 
 def start_command(plugin_root: Path) -> list[str]:
     return [str(plugin_root / "bootstrap" / ("start.cmd" if os.name == "nt" else "start")),
-            str(plugin_root / "launcher.mjs")]
+            str(plugin_root / "launcher.ts")]
 
 
 def plugin_env(data_dir: Path, settings: dict[str, str]) -> dict[str, str]:
@@ -79,7 +78,7 @@ class Test取得:
         with ThreadPoolExecutor() as executor:
             first, second = executor.map(list_tools, [data_dir, data_dir])
 
-        assert first == second == tools_with(*DEFAULT_SWITCHES)
+        assert first == second == tools_with()
         assert len(list(data_dir.iterdir())) == 2
 
     def test_MCPサーバーのハッシュが最後の1文字だけ違っても_起動せずファイルを残さない(
@@ -124,22 +123,17 @@ class Testツールのスイッチ:
 
         assert tool_names(response) == tools_with(*SWITCHES)
 
-    @pytest.mark.parametrize("settings", [{}, {"PLUGIN_SETTING_ALLOW_POST": "", "CHATWORK_ALLOW_DELETE": ""}])
-    def test_設定がないか空なら_初期値を使う(self, installed_data_dir: Path, settings: dict[str, str]):
-        assert list_tools(installed_data_dir, settings) == tools_with(*DEFAULT_SWITCHES)
+    @pytest.mark.parametrize("switch", SWITCHES)
+    def test_スイッチは_環境変数があればそれを使い_なければプラグインの設定を使う(self, switch: str):
+        name = f"CHATWORK_{switch.upper()}"
+
+        assert MCP_SERVER["env"][name] == f"${{{name}:-${{user_config.{switch}}}}}"
 
     @pytest.mark.parametrize("switch", SWITCHES)
-    @pytest.mark.parametrize("prefix", ["PLUGIN_SETTING", "CHATWORK"])
-    def test_プラグインの設定でも環境変数でも_1つだけオンにできる(
-            self, installed_data_dir: Path, prefix: str, switch: str):
-        settings = {**SETTINGS_ALL_OFF, f"{prefix}_{switch.upper()}": "true"}
+    def test_スイッチを1つだけオンにすると_そのツールだけが加わる(self, installed_data_dir: Path, switch: str):
+        settings = {f"CHATWORK_{other.upper()}": str(other == switch).lower() for other in SWITCHES}
 
         assert list_tools(installed_data_dir, settings) == tools_with(switch)
-
-    def test_環境変数は_プラグインの設定より優先する(self, installed_data_dir: Path):
-        settings = {"PLUGIN_SETTING_ALLOW_POST": "true", "CHATWORK_ALLOW_POST": "false"}
-
-        assert list_tools(installed_data_dir, settings) == tools_with("allow_task", "allow_read_status")
 
     def test_オフのツールは_呼び出しも拒否する(self, installed_data_dir: Path):
         response = call_tool(installed_data_dir, "delete_room_message")

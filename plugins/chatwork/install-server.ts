@@ -3,12 +3,14 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const TAR = process.platform === "win32" ? join(process.env.SystemRoot, "System32", "tar.exe") : "tar";
+type Asset = { name: string; url: string; sha256: string; executable: string };
+
+const TAR = process.platform === "win32" ? join(process.env.SystemRoot!, "System32", "tar.exe") : "tar";
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-export async function installServer(dataDir) {
+export async function installServer(dataDir: string): Promise<string> {
   const assets = readAssets();
-  const { url, sha256, executable } = assets.find(({ name }) => name === "chatwork-mcp-server");
+  const { url, sha256, executable } = assets.find(({ name }) => name === "chatwork-mcp-server")!;
   const server = join(dataDir, `${sha256}.mjs`);
   if (!existsSync(server)) {
     const workDir = mkdtempSync(join(dataDir, "download-"));
@@ -24,7 +26,7 @@ export async function installServer(dataDir) {
   return server;
 }
 
-function readAssets() {
+function readAssets(): Asset[] {
   const lines = readFileSync(new URL("./bootstrap/assets.txt", import.meta.url), "utf8").trim().split(/\r?\n/);
   return lines.map((line) => {
     const [name, url, sha256, executable] = line.split(" ");
@@ -32,7 +34,7 @@ function readAssets() {
   });
 }
 
-async function download(url, sha256) {
+async function download(url: string, sha256: string): Promise<Buffer> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`取得できません（HTTP ${response.status}）: ${url}`);
@@ -44,7 +46,7 @@ async function download(url, sha256) {
   return archive;
 }
 
-function moveUnlessInstalled(source, destination) {
+function moveUnlessInstalled(source: string, destination: string): void {
   try {
     renameSync(source, destination);
   } catch (error) {
@@ -54,8 +56,8 @@ function moveUnlessInstalled(source, destination) {
   }
 }
 
-function removeOldFiles(dataDir, assets) {
-  const isCurrent = (name) => assets.some(({ sha256 }) => name.startsWith(sha256));
+function removeOldFiles(dataDir: string, assets: Asset[]): void {
+  const isCurrent = (name: string) => assets.some(({ sha256 }) => name.startsWith(sha256));
   for (const name of readdirSync(dataDir).filter((name) => !isCurrent(name))) {
     const path = join(dataDir, name);
     try {
@@ -63,7 +65,7 @@ function removeOldFiles(dataDir, assets) {
         rmSync(path, { recursive: true });
       }
     } catch (error) {
-      console.error(`古いファイルを削除できません: ${error.message}`);
+      console.error(`古いファイルを削除できません: ${error}`);
     }
   }
 }
