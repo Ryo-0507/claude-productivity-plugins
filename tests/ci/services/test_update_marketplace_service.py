@@ -59,6 +59,17 @@ class Testエントリの更新:
 
         assert repository.versions() == [("not_built", "v1"), ("existing", "v1"), ("new", NEW_TAG)]
 
+    def test_ディレクトリをそのまま配信するプラグインのエントリは_変えずに残す(self, repository: FakePluginRepository):
+        local_plugin = {"name": "local", "description": "local の説明", "source": "./plugins/local"}
+        content = {**repository.marketplace(), "plugins": [local_plugin]}
+        repository.marketplace_path.write_text(json.dumps(content), encoding="utf-8")
+
+        repository.update(*repository.skill_plugins("a"))
+
+        plugins = repository.marketplace()["plugins"]
+        assert plugins[0] == local_plugin
+        assert [plugin["name"] for plugin in plugins] == ["local", "a"]
+
     def test_エントリは_新しいリリースに置くzipを指す(self, repository: FakePluginRepository):
         repository.update(*repository.skill_plugins("a"))
 

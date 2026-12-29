@@ -23,13 +23,21 @@ class MarketplacePlugin:
     source: ArchiveSource
 
 
+@dataclass(frozen=True)
+class LocalMarketplacePlugin:
+    """このリポジトリのディレクトリをそのまま配信するプラグインのエントリ。source はリポジトリのルートからの相対パス。"""
+    name: str
+    description: str
+    source: str
+
+
 @dataclass
 class Marketplace:
     """marketplace.json の全体。項目の並び順が、そのまま保存時の並び順になる。"""
     name: str
     owner: dict[str, Any]
     metadata: dict[str, Any]
-    plugins: list[MarketplacePlugin]
+    plugins: list[MarketplacePlugin | LocalMarketplacePlugin]
 
     @classmethod
     def load(cls, path: Path) -> "Marketplace":
@@ -42,7 +50,8 @@ class Marketplace:
             読み込んだマーケットプレイス。
         """
         data = json.loads(path.read_text(encoding="utf-8"))
-        plugins = [MarketplacePlugin(**{**plugin, "source": ArchiveSource(**plugin["source"])})
+        plugins = [LocalMarketplacePlugin(**plugin) if isinstance(plugin["source"], str)
+                   else MarketplacePlugin(**{**plugin, "source": ArchiveSource(**plugin["source"])})
                    for plugin in data["plugins"]]
         return cls(**{**data, "plugins": plugins})
 
@@ -91,7 +100,7 @@ class Marketplace:
         path.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def _find(self, name: str) -> MarketplacePlugin | None:
-        """名前でエントリを探す。
+        """zip で配布するプラグインのエントリを、名前で探す。
 
         Args:
             name: プラグイン名。
@@ -99,4 +108,5 @@ class Marketplace:
         Returns:
             エントリ。なければ None。
         """
-        return next((plugin for plugin in self.plugins if plugin.name == name), None)
+        return next((plugin for plugin in self.plugins
+                     if isinstance(plugin, MarketplacePlugin) and plugin.name == name), None)

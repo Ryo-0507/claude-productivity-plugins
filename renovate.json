@@ -8,7 +8,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "各 MCP プラグインに同梱する上流のバージョン（src/ci/plugins.toml の `# renovate:` コメントの次の行）",
+      "description": "各 MCP プラグインが使う上流のバージョン（src/ci/plugins.toml の `# renovate:` コメントの次の行）",
       "managerFilePatterns": ["/^src/ci/plugins\\.toml$/"],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nversion = \"(?<currentValue>[^\"]+)\""
@@ -18,7 +18,7 @@
   "packageRules": [
     {
       "description": "公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
-      "matchDepNames": ["github/github-mcp-server"],
+      "matchDepNames": ["github/github-mcp-server", "@chatwork/mcp-server", "node"],
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"

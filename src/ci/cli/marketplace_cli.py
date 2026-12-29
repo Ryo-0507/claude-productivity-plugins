@@ -7,6 +7,8 @@ import argparse
 from pathlib import Path
 
 from clients.github_client.github_client import GithubClient
+from clients.node_client.node_client import NodeClient
+from clients.npm_client.npm_client import NpmClient
 from entities.marketplace import Marketplace
 from entities.plugin_settings import PluginSettings
 from plugins.layers.plugin_layer.github_mcp_server_plugin_layer import GithubMcpServerPluginLayer
@@ -14,6 +16,7 @@ from plugins.layers.plugin_layer.local_plugin_layer import LocalPluginLayer
 from plugins.packagers.plugin_packager.layered_plugin_packager import LayeredPluginPackager
 from plugins.packagers.plugin_packager.plugin_packager_interface import PluginPackagerInterface
 from services.github_release_service import GithubReleaseService
+from services.update_chatwork_assets_service import UpdateChatworkAssetsService
 from services.update_marketplace_service import UpdateMarketplaceService
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -29,7 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    update_parser = sub.add_parser("update", help="中身が変わったプラグインのエントリを新しいバージョンに向ける")
+    update_parser = sub.add_parser("update", help="取得するファイルの一覧と、中身が変わったプラグインのエントリを更新する")
     update_parser.add_argument("--repo", required=True, help="owner/repo")
 
     release_parser = sub.add_parser("release", help="未公開のバージョンを GitHub Release に公開する")
@@ -88,6 +91,11 @@ def main() -> None:
     out_dir = REPO_ROOT / settings.out_dir
 
     if args.command == "update":
+        chatwork = settings.mcp_servers.chatwork
+        UpdateChatworkAssetsService(npm_client=NpmClient(chatwork.package, chatwork.repository),
+                                    node_client=NodeClient(), version=chatwork.version,
+                                    node_version=chatwork.node.version,
+                                    assets_path=REPO_ROOT / chatwork.assets_path).run()
         UpdateMarketplaceService(*packagers, marketplace=marketplace, marketplace_path=marketplace_path,
                                  github_client=github_client, out_dir=out_dir).run()
     elif args.command == "release":
