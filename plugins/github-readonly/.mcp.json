@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bootstrap/start",
+      "args": [
+        "stdio",
+        "--read-only",
+        "--toolsets", "context,repos,issues,pull_requests",
+        "--oauth-scopes", "repo,read:org",
+        "--lockdown-mode"
+      ]
+    }
+  }
+}

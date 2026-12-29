@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+calculate_sha256() {
+  if command -v sha256sum > /dev/null; then
+    sha256sum "$1" | cut -d' ' -f1
+  else
+    shasum -a 256 "$1" | cut -d' ' -f1
+  fi
+}
+
+install_server() (
+  mkdir -p "$CLAUDE_PLUGIN_DATA"
+  work_dir=$(mktemp -d "$CLAUDE_PLUGIN_DATA/download-XXXXXX")
+  trap 'rm -rf "$work_dir"' EXIT
+
+  curl -fsSL -o "$work_dir/archive" "$url"
+  [ "$(calculate_sha256 "$work_dir/archive")" = "$sha256" ] || fail "ハッシュが一致しません: $url"
+  tar -xf "$work_dir/archive" -C "$work_dir" "$executable"
+  mv -f "$work_dir/$executable" "$server"
+)
+
+platform="$(uname -s)-$(uname -m)"
+asset=$(grep "^$platform " "$(dirname "$0")/assets.txt") || fail "対応していない環境です: $platform"
+url=$(echo "$asset" | cut -d' ' -f2)
+sha256=$(echo "$asset" | cut -d' ' -f3)
+executable=$(echo "$asset" | cut -d' ' -f4)
+server="$CLAUDE_PLUGIN_DATA/$sha256"
+
+if [ ! -f "$server" ]; then
+  install_server
+fi
+exec "$server" "$@"

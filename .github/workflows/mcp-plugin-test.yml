@@ -3,9 +3,10 @@ name: mcp-plugin-test
 on:
   pull_request:
     paths:
+      - plugins/**
       - src/ci/**
-      - tests/ci/**
-      - requirements*.txt
+      - tests/**
+      - requirements-dev.txt
       - pyproject.toml
       - .github/workflows/mcp-plugin-test.yml
 
@@ -18,7 +19,12 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:

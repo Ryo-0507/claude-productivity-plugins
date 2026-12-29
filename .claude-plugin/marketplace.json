@@ -13,34 +13,9 @@
       "source": "./plugins/chatwork"
     },
     {
-      "name": "github-readonly-windows",
-      "version": "2026.12.27-1941",
-      "description": "【Windows用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
-      "source": {
-        "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.27-1941/github-readonly-windows.zip",
-        "sha256": "644a9fbb80828fac13748b0793af5969c751346d8f469da6361ca73d33507651"
-      }
-    },
-    {
-      "name": "github-readonly-mac-apple-silicon",
-      "version": "2026.12.27-1941",
-      "description": "【Mac・Appleシリコン用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
-      "source": {
-        "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.27-1941/github-readonly-mac-apple-silicon.zip",
-        "sha256": "a658c4a6def670a50c29af85e85398c695e9dd45dca1e330a5aa9de38e55a771"
-      }
-    },
-    {
-      "name": "github-readonly-mac-intel",
-      "version": "2026.12.27-1941",
-      "description": "【Mac・Intel用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
-      "source": {
-        "source": "archive",
-        "url": "https://github.com/Ryo-0507/claude-productivity-plugins/releases/download/2026.12.27-1941/github-readonly-mac-intel.zip",
-        "sha256": "04c9d71edf6f56ec842ead4513e0899eb457e9b1670a1fbd1765bc4fa176b672"
-      }
+      "name": "github-readonly",
+      "description": "GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
+      "source": "./plugins/github-readonly"
     }
   ]
 }

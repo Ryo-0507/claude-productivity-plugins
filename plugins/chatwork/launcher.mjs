@@ -3,7 +3,6 @@ import { createInterface } from "node:readline";
 import { enabledTools } from "./enabled-tools.mjs";
 import { installServer } from "./install-server.mjs";
 
-// クラウドでは、ネットワークシークレットに登録した本物のトークンに通信の途中で置き換わる
 const CLOUD_PLACEHOLDER_TOKEN = "replaced-by-network-secret";
 
 const env = { ...process.env };

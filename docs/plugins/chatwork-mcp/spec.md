@@ -11,14 +11,14 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 ### chatwork-mcp-server
 
 - npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を使う
-- バージョンの記載場所：`src/ci/update_chatwork_assets.sh`
+- 取得するバージョンの記載場所：`src/ci/plugins.toml`
 - 待機期間：3 日
 
 ### Node.js
 
 - chatwork-mcp-server を動かすために使う
-- PC では、プラグインが初回の起動時に [nodejs.org](https://nodejs.org/) から取得する。利用者が入れた Node.js は使わず、変更もしない
-- バージョンの記載場所：`src/ci/update_chatwork_assets.sh`
+- プラグインが初回の起動時に [nodejs.org](https://nodejs.org/) から取得する。利用者やクラウドセッションの Node.js は使わず、変更もしない
+- 取得するバージョンの記載場所：`src/ci/plugins.toml`
 - 待機期間：3 日
 
 ## 認証
