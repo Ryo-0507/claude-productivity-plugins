@@ -1,0 +1,35 @@
+name: mcp-plugin-test
+
+on:
+  pull_request:
+    paths:
+      - src/ci/**
+      - tests/ci/**
+      - requirements*.txt
+      - pyproject.toml
+      - .github/workflows/mcp-plugin-test.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-plugin-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: テストに使うライブラリをインストールする
+        run: pip install -r requirements-dev.txt
+
+      - name: テストを実行し、カバレッジを確かめる
+        run: pytest --cov
