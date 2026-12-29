@@ -1,0 +1,13 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src/ci"]
+addopts = ["--import-mode=importlib"]
+
+[tool.coverage.run]
+branch = true
+source = ["src/ci"]
+
+[tool.coverage.report]
+exclude_also = ['if __name__ == "__main__":']
+fail_under = 100
+show_missing = true

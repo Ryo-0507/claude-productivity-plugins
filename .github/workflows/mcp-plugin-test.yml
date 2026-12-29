@@ -4,8 +4,10 @@ on:
   pull_request:
     paths:
       - plugins/**
-      - tests/plugins/**
+      - src/ci/**
+      - tests/**
       - requirements-dev.txt
+      - pyproject.toml
       - .github/workflows/mcp-plugin-test.yml
 
 permissions:
@@ -35,5 +37,5 @@ jobs:
       - name: テストに使うライブラリをインストールする
         run: pip install -r requirements-dev.txt
 
-      - name: 各プラグインを起動し、使えるツールを確かめる
-        run: pytest
+      - name: テストを実行し、カバレッジを確かめる
+        run: pytest --cov
