@@ -1,0 +1,32 @@
+{
+  "always_on": [
+    "get_me",
+    "get_my_status",
+    "list_my_tasks",
+    "list_contacts",
+    "list_rooms",
+    "get_room",
+    "list_room_members",
+    "list_room_messages",
+    "get_room_message",
+    "list_room_tasks",
+    "get_room_task",
+    "list_room_files",
+    "get_room_file",
+    "get_room_link",
+    "list_incoming_requests"
+  ],
+  "allow_post": ["post_room_message", "update_room_message"],
+  "allow_task": ["create_room_task", "update_room_task_status"],
+  "allow_read_status": ["read_room_messages", "unread_room_message"],
+  "allow_manage": [
+    "create_room",
+    "update_room",
+    "update_room_members",
+    "create_room_link",
+    "update_room_link",
+    "accept_incoming_request",
+    "reject_incoming_request"
+  ],
+  "allow_delete": ["delete_or_leave_room", "delete_room_message", "delete_room_link"]
+}
