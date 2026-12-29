@@ -5,8 +5,6 @@ on:
     paths:
       - plugins/**
       - src/ci/**
-      - .claude-plugin/marketplace.json
-      - requirements.txt
       - .github/workflows/mcp-plugin-*
 
 permissions:
@@ -29,32 +27,24 @@ jobs:
           ref: ${{ github.head_ref }}
           persist-credentials: false
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.15"
+      - name: 各プラグインが取得するファイルを検証し、一覧を作り直す
+        run: python3 src/ci/update_plugin_assets.py
 
-      - name: ビルドに使うライブラリをインストールする
-        run: pip install -r requirements.txt
-
-      - name: 各プラグインをビルドし、中身が変わったプラグインを新しいバージョンに向ける
-        working-directory: src/ci
-        run: python3 -m cli.marketplace_cli update --repo "$GITHUB_REPOSITORY"
-
-      - name: marketplace.json の変更を PR にコミットする
+      - name: 一覧の変更を PR にコミットする
         env:
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           BRANCH: ${{ github.head_ref }}
         run: |
-          if git diff --quiet .claude-plugin/marketplace.json; then
+          if git diff --quiet; then
             exit 0
           fi
           if [ "$SAME_REPO" != "true" ]; then
-            echo "::error::フォークからの PR には書き込めないため、次の差分を marketplace.json に反映してください"
+            echo "::error::フォークからの PR には書き込めないため、次の差分を反映してください"
             git diff
             exit 1
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .claude-plugin/marketplace.json
-          git commit -m "chore(marketplace): 配布物の sha256 を更新する"
+          git add plugins/*/bootstrap/assets.txt
+          git commit -m "chore(plugins): 取得するファイルの一覧を更新する"
           git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"

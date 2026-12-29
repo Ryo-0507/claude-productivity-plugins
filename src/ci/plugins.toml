@@ -1,24 +1,15 @@
-# プラグインのビルドとリリースの設定。パスはリポジトリのルートからの相対パス
-out_dir = "dist"
-marketplace_path = ".claude-plugin/marketplace.json"
-license_path = "LICENSE"
+# 各プラグインが初回の起動時に取得するファイル。表の名前は plugins/ のディレクトリ名、assets のキーは実行環境の名前
 
-[mcp_servers.github]
+[[github-readonly]]
 repository = "github/github-mcp-server"
 # renovate: datasource=github-releases depName=github/github-mcp-server
 version = "v2.4.2"
-local_path = "plugins/github-readonly"
-# 上流のリポジトリから取得する、同梱ライブラリのライセンス（git sparse-checkout のパターン）
-upstream_license_paths = ["/third-party/", "/third-party-licenses.*.md"]
+release_workflow = ".github/workflows/goreleaser.yml"
+checksums = "github-mcp-server_{version_number}_checksums.txt"
 
-[mcp_servers.github.plugins.windows]
-name = "github-readonly-windows"
-description = "【Windows用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。"
-
-[mcp_servers.github.plugins.mac_apple_silicon]
-name = "github-readonly-mac-apple-silicon"
-description = "【Mac・Appleシリコン用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。"
-
-[mcp_servers.github.plugins.mac_intel]
-name = "github-readonly-mac-intel"
-description = "【Mac・Intel用】GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。"
+[github-readonly.assets]
+Darwin-arm64 = { archive = "github-mcp-server_Darwin_arm64.tar.gz", executable = "github-mcp-server" }
+Darwin-x86_64 = { archive = "github-mcp-server_Darwin_x86_64.tar.gz", executable = "github-mcp-server" }
+Linux-x86_64 = { archive = "github-mcp-server_Linux_x86_64.tar.gz", executable = "github-mcp-server" }
+Windows-AMD64 = { archive = "github-mcp-server_Windows_x86_64.zip", executable = "github-mcp-server.exe" }
+Windows-ARM64 = { archive = "github-mcp-server_Windows_arm64.zip", executable = "github-mcp-server.exe" }

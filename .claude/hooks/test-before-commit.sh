@@ -6,7 +6,7 @@ cd "$CLAUDE_PROJECT_DIR" || exit 2
 python=.venv/bin/python
 [ -x "$python" ] || python=python3
 
-if ! "$python" -c "import mcp, pytest" 2>/dev/null; then
+if ! "$python" -c "import pytest" 2>/dev/null; then
   echo "テスト用のライブラリがないため、コミットを止めました。python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt を実行してください" >&2
   exit 2
 fi
