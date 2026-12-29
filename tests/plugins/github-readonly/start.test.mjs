@@ -17,7 +17,8 @@ after(() => rmSync(tempDir, { recursive: true, force: true, maxRetries: 5 }));
 
 function startPlugin({ pluginRoot = PLUGIN_ROOT, dataDirectory }) {
   const start = join(pluginRoot, "bootstrap", IS_WINDOWS ? "start.cmd" : "start");
-  const command = IS_WINDOWS ? `"${start}" ${SERVER_ARGS.map((arg) => `"${arg}"`).join(" ")}` : start;
+  // 日本語版 Windows の文字コードでも、start.cmd の日本語のコメントで誤動作しないことを確かめる
+  const command = IS_WINDOWS ? `chcp 932 > nul < nul && "${start}" ${SERVER_ARGS.map((arg) => `"${arg}"`).join(" ")}` : start;
   const child = spawn(command, IS_WINDOWS ? [] : SERVER_ARGS, {
     shell: IS_WINDOWS,
     stdio: ["pipe", "pipe", "pipe"],

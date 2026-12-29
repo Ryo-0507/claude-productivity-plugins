@@ -6,7 +6,7 @@ if not defined executable (
   echo Unsupported platform: %PROCESSOR_ARCHITECTURE% >&2
   exit /b 1
 )
-rem Windows PowerShell cannot load its own modules with the path inherited from PowerShell 7
+rem 空にしないと、Windows PowerShell が自分のモジュールを読み込めない (起動元が PowerShell 7 のとき)
 set "PSModulePath="
 if not exist "%executable%" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0prepare.ps1" < nul || exit /b 1
 "%executable%" %*
