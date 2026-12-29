@@ -38,12 +38,25 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 
 - 利用者がオン・オフを切り替える
   - クラウドセッション：クラウド環境の環境変数
-    - 登録例（メッセージの投稿・編集をオフ、削除をオンにする）
+    - 登録例（すべて初期値。登録しなければこの値になる）
 
       ```
-      CHATWORK_ALLOW_POST=false
-      CHATWORK_ALLOW_DELETE=true
+      CHATWORK_ALLOW_POST=true
+      CHATWORK_ALLOW_TASK=true
+      CHATWORK_ALLOW_READ_STATUS=true
+      CHATWORK_ALLOW_MANAGE=false
+      CHATWORK_ALLOW_DELETE=false
       ```
+
+    - 各スイッチの対象
+
+      | 環境変数 | 対象 |
+      |---|---|
+      | `CHATWORK_ALLOW_POST` | メッセージの投稿・編集 |
+      | `CHATWORK_ALLOW_TASK` | タスクの作成・完了 |
+      | `CHATWORK_ALLOW_READ_STATUS` | メッセージの既読・未読の変更 |
+      | `CHATWORK_ALLOW_MANAGE` | ルームの作成・変更、メンバーと招待リンクの管理、コンタクト承認依頼への対応 |
+      | `CHATWORK_ALLOW_DELETE` | ルームの削除・退席、メッセージと招待リンクの削除 |
 
   - PC：プラグインの設定
 - オフのツールは Claude に見せず、呼び出しも拒否する
