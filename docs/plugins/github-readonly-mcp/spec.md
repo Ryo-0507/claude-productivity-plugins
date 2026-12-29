@@ -12,7 +12,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 ### github-mcp-server
 
 - [github/github-mcp-server](https://github.com/github/github-mcp-server) の公式リリースを、初回の起動時に取得する。2 回目以降は取得済みのものを使う
-- 取得するバージョンの記載場所：`src/ci/update_github_readonly_assets.sh`
+- 取得するバージョンの記載場所：`src/ci/plugins.toml`
 - 待機期間：3 日
 - 認証は、github-mcp-server に組み込まれた OAuth を使う。初回にブラウザからログインする。PAT は使わない
 - `--read-only` で起動し、書き込み用のツールをそもそも提供しない（主な防御）
@@ -41,7 +41,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 - OS に合う github-mcp-server を取得し、`assets.txt` の sha256 と一致したときだけ起動する
 
-### src/ci/update_github_readonly_assets.sh
+### src/ci/update_plugin_assets.py
 
 - 公式のチェックサムとビルド来歴の証明（attestation）を検証し、`assets.txt` を作り直す
 

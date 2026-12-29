@@ -27,8 +27,8 @@ jobs:
           ref: ${{ github.head_ref }}
           persist-credentials: false
 
-      - name: github-readonly プラグインが取得するファイルを検証し、一覧を作り直す
-        run: src/ci/update_github_readonly_assets.sh
+      - name: 各プラグインが取得するファイルを検証し、一覧を作り直す
+        run: python3 src/ci/update_plugin_assets.py
 
       - name: 一覧の変更を PR にコミットする
         env:
