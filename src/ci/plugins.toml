@@ -1,6 +1,6 @@
 [[chatwork]]
 # renovate: datasource=node-version depName=node
-version = "24.24.0"
+version = "26.15.1"
 download_url = "https://nodejs.org/dist/v{version}"
 checksums = "SHASUMS256.txt"
 
