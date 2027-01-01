@@ -1,0 +1,46 @@
+{
+  "name": "chatwork",
+  "description": "Chatworkのメッセージやタスクを確認・投稿する（非公式プラグイン）。",
+  "author": {
+    "name": "Ryo"
+  },
+  "license": "MIT",
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Chatwork の API トークン",
+      "description": "Chatwork の「サービス連携」→「API トークン」で発行した値。クラウドセッションでは入力せず、クラウド環境のネットワークシークレットに登録する。",
+      "sensitive": true
+    },
+    "allow_post": {
+      "type": "boolean",
+      "title": "メッセージの投稿・編集",
+      "description": "メッセージの投稿と編集を使えるようにする。",
+      "default": true
+    },
+    "allow_task": {
+      "type": "boolean",
+      "title": "タスクの作成・完了",
+      "description": "タスクの作成と、完了・未完了の変更を使えるようにする。",
+      "default": true
+    },
+    "allow_read_status": {
+      "type": "boolean",
+      "title": "既読・未読の変更",
+      "description": "メッセージを既読・未読にする操作を使えるようにする。",
+      "default": true
+    },
+    "allow_manage": {
+      "type": "boolean",
+      "title": "ルーム・メンバーの管理",
+      "description": "ルームの作成・変更、メンバーと招待リンクの管理、コンタクト承認依頼への対応を使えるようにする。",
+      "default": false
+    },
+    "allow_delete": {
+      "type": "boolean",
+      "title": "削除・退席",
+      "description": "ルームの削除・退席と、メッセージ・招待リンクの削除を使えるようにする。",
+      "default": false
+    }
+  }
+}

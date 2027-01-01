@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "chatwork": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bootstrap/start",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/launcher.ts"],
+      "env": {
+        "NODE_USE_ENV_PROXY": "1",
+        "CHATWORK_API_TOKEN": "${user_config.api_token}",
+        "CHATWORK_ALLOW_POST": "${CHATWORK_ALLOW_POST:-${user_config.allow_post}}",
+        "CHATWORK_ALLOW_TASK": "${CHATWORK_ALLOW_TASK:-${user_config.allow_task}}",
+        "CHATWORK_ALLOW_READ_STATUS": "${CHATWORK_ALLOW_READ_STATUS:-${user_config.allow_read_status}}",
+        "CHATWORK_ALLOW_MANAGE": "${CHATWORK_ALLOW_MANAGE:-${user_config.allow_manage}}",
+        "CHATWORK_ALLOW_DELETE": "${CHATWORK_ALLOW_DELETE:-${user_config.allow_delete}}"
+      }
+    }
+  }
+}

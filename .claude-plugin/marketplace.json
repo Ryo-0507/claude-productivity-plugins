@@ -8,6 +8,11 @@
   },
   "plugins": [
     {
+      "name": "chatwork",
+      "description": "Chatworkのメッセージやタスクを確認・投稿する（非公式プラグイン）。",
+      "source": "./plugins/chatwork"
+    },
+    {
       "name": "github-readonly",
       "description": "GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
       "source": "./plugins/github-readonly"
