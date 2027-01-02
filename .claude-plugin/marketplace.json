@@ -14,7 +14,7 @@
     },
     {
       "name": "discord-extension",
-      "description": "公式の Discord プラグインにない機能を補う（非公式プラグイン）。",
+      "description": "Discord のメッセージを検索・閲覧・投稿する（非公式プラグイン）。",
       "source": "./plugins/discord-extension"
     },
     {

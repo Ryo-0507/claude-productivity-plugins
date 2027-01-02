@@ -4,7 +4,9 @@
       "command": "bun",
       "args": ["run", "--cwd", "${CLAUDE_PLUGIN_ROOT}", "--shell=bun", "--silent", "start"],
       "env": {
-        "DISCORD_BOT_TOKEN": "${user_config.bot_token}"
+        "DISCORD_BOT_TOKEN": "${user_config.bot_token}",
+        "DISCORD_ALLOW_POST": "${DISCORD_ALLOW_POST:-${user_config.allow_post}}",
+        "DISCORD_ALLOW_DELETE": "${DISCORD_ALLOW_DELETE:-${user_config.allow_delete}}"
       }
     }
   }

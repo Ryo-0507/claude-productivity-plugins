@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { IDiscordClient } from "../client/discordclient/IDiscordClient.ts";
 import { DiscordId } from "../models/DiscordId.ts";
-import type { Message } from "../models/Message.ts";
 import {
   ATTACHMENT_KINDS, MAX_AUTHORS, MAX_CHANNELS, MAX_PAGE, SORT_ORDERS,
 } from "../models/MessageSearchCondition.ts";
+import { formatMessage } from "./formatMessage.ts";
 import type { ITool } from "./ITool.ts";
 
 const inputSchema = z.object({
@@ -34,10 +34,6 @@ export class SearchMessagesTool implements ITool<typeof inputSchema> {
       to: to ? new Date(to) : undefined,
     });
     const summary = `全 ${total} 件のうち、${condition.page} ページ目の ${messages.length} 件`;
-    return [summary, ...messages.map((message) => this.format(message))].join("\n\n");
-  }
-
-  private format({ authorName, postedAt, url, content }: Message): string {
-    return `${authorName} ${postedAt.toISOString()} ${url}\n${content || "（本文なし）"}`;
+    return [summary, ...messages.map(formatMessage)].join("\n\n");
   }
 }

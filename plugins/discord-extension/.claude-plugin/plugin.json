@@ -1,6 +1,6 @@
 {
   "name": "discord-extension",
-  "description": "公式の Discord プラグインにない機能を補う（非公式プラグイン）。",
+  "description": "Discord のメッセージを検索・閲覧・投稿する（非公式プラグイン）。",
   "author": {
     "name": "Ryo"
   },
@@ -11,6 +11,18 @@
       "title": "Discord の Bot のトークン",
       "description": "Discord Developer Portal の「Bot」で発行した値。クラウドセッションでは入力せず、クラウド環境のネットワークシークレットに登録する。",
       "sensitive": true
+    },
+    "allow_post": {
+      "type": "boolean",
+      "title": "投稿・編集",
+      "description": "メッセージの投稿・編集と、スレッドの作成を使えるようにする。",
+      "default": true
+    },
+    "allow_delete": {
+      "type": "boolean",
+      "title": "削除",
+      "description": "メッセージの削除を使えるようにする。",
+      "default": false
     }
   }
 }

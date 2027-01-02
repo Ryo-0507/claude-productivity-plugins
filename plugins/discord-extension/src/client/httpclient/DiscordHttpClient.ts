@@ -12,13 +12,29 @@ export class DiscordHttpClient implements IHttpClient {
   constructor(private readonly token: string) {}
 
   async get<Body>(path: string, params = new URLSearchParams()): Promise<Body> {
+    return this.readJson<Body>(await this.request("GET", `${path}?${params}`));
+  }
+
+  async post<Body>(path: string, body: object): Promise<Body> {
+    return this.readJson<Body>(await this.request("POST", path, body));
+  }
+
+  async patch<Body>(path: string, body: object): Promise<Body> {
+    return this.readJson<Body>(await this.request("PATCH", path, body));
+  }
+
+  async delete(path: string): Promise<void> {
+    await this.request("DELETE", path);
+  }
+
+  private async request(method: string, path: string, body?: object): Promise<Response> {
     if (!this.token) {
       throw new Error("Discord の Bot のトークンが設定されていません");
     }
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const response = await this.send(`${API_URL}${path}?${params}`);
+      const response = await this.send(method, path, body);
       if (!this.shouldRetry(response)) {
-        return this.readBody<Body>(response);
+        return this.ensureOk(response);
       }
       if (attempt < MAX_ATTEMPTS) {
         await this.waitAsInstructed(response);
@@ -27,8 +43,16 @@ export class DiscordHttpClient implements IHttpClient {
     throw new Error("Discord が検索の準備中か、回数制限中です。時間をおいて試してください");
   }
 
-  private send(url: string): Promise<Response> {
-    return fetch(url, { headers: { Authorization: `Bot ${this.token}`, "User-Agent": USER_AGENT } });
+  private send(method: string, path: string, body?: object): Promise<Response> {
+    return fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bot ${this.token}`,
+        "User-Agent": USER_AGENT,
+        "Content-Type": "application/json",
+      },
+      body: body && JSON.stringify(body),
+    });
   }
 
   private shouldRetry({ status }: Response): boolean {
@@ -40,10 +64,14 @@ export class DiscordHttpClient implements IHttpClient {
     await Bun.sleep(Math.max(retry_after, MIN_WAIT_SECONDS) * 1000);
   }
 
-  private async readBody<Body>(response: Response): Promise<Body> {
+  private async ensureOk(response: Response): Promise<Response> {
     if (!response.ok) {
       throw new Error(`Discord API のエラー（${response.status}）：${await response.text()}`);
     }
+    return response;
+  }
+
+  private async readJson<Body>(response: Response): Promise<Body> {
     return (await response.json()) as Body;
   }
 }
