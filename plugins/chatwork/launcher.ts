@@ -1,8 +1,9 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 import { enabledTools } from "./enabled-tools.ts";
-import { installServer } from "./install-server.ts";
 
+const SERVER_PATH = fileURLToPath(import.meta.resolve("@chatwork/mcp-server/dist/index.js"));
 const CLOUD_PLACEHOLDER_TOKEN = "replaced-by-network-secret";
 
 const env = { ...process.env };
@@ -11,7 +12,7 @@ if (env.CLAUDE_CODE_REMOTE === "true") {
 }
 
 const tools = enabledTools(process.env);
-const server = spawn(process.execPath, [await installServer(process.env.CLAUDE_PLUGIN_DATA!)], {
+const server = spawn(process.execPath, [SERVER_PATH], {
   stdio: ["pipe", "pipe", "inherit"],
   env,
 });

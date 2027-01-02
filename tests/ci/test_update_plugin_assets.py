@@ -1,6 +1,5 @@
 import hashlib
 import io
-import json
 import subprocess
 import urllib.error
 from pathlib import Path
@@ -11,14 +10,6 @@ import update_plugin_assets
 
 RELEASE_URL = "https://github.com/example/server/releases/download/v1.2.3"
 OLD_ASSETS = "更新前の一覧\n"
-NPM_URL = "https://npm.example"
-NPM_ATTESTATION = f"""
-    repository = "example/server"
-    release_workflow = ".github/workflows/release.yml"
-    npm_attestations_url = "{NPM_URL}/attestations/server@{{version}}"
-"""
-NPM_PUBLISH_TYPE = "https://github.com/npm/attestation/tree/main/specs/publish/v0.1"
-NPM_PROVENANCE_TYPE = "https://slsa.dev/provenance/v1"
 
 
 def sha256_of(content: bytes) -> str:
@@ -49,7 +40,6 @@ class FakeRepository:
             [[{name}]]
             repository = "example/server"
             version = "v1.2.3"
-            download_url = "https://github.com/example/server/releases/download/{{version}}"
             release_workflow = ".github/workflows/release.yml"
             checksums = "server_{{version_number}}_checksums.txt"
             [{name}.assets]
@@ -59,25 +49,6 @@ class FakeRepository:
         for name in names:
             self.assets_path(name).parent.mkdir(parents=True)
             self.assets_path(name).write_text(OLD_ASSETS, encoding="utf-8")
-
-    def define_npm_plugin(self, verification: str) -> None:
-        self.archives = {"server-1.2.3.tgz": b"npm"}
-        self.release_files[f"{NPM_URL}/server-1.2.3.tgz"] = b"npm"
-        self.plugins_toml.write_text(f"""
-            [[a]]
-            version = "1.2.3"
-            download_url = "{NPM_URL}"
-            {verification}
-            [a.assets]
-            server = {{ archive = "server-{{version}}.tgz", executable = "package-{{version}}/index.js" }}
-        """, encoding="utf-8")
-        self.assets_path("a").parent.mkdir(parents=True)
-        self.assets_path("a").write_text(OLD_ASSETS, encoding="utf-8")
-
-    def set_npm_attestations(self, *predicate_types: str) -> None:
-        self.release_files[f"{NPM_URL}/attestations/server@1.2.3"] = json.dumps({"attestations": [
-            {"predicateType": predicate_type, "bundle": {"type": predicate_type}} for predicate_type in predicate_types
-        ]}).encode()
 
     @property
     def plugins_toml(self) -> Path:
@@ -97,9 +68,6 @@ class FakeRepository:
     def run(self, command: list[str], check: bool) -> None:
         archive = Path(command[3])
         assert archive.read_bytes() == self.archives[archive.name]
-        if "--bundle" in command:
-            self.npm_bundle = json.loads(Path(command[command.index("--bundle") + 1]).read_bytes())
-            command = [Path(argument).name if argument.endswith("bundle.json") else argument for argument in command]
         self.attestation_commands.append([*command[:3], archive.name, *command[4:]])
         if archive.name == self.unattested_archive:
             raise subprocess.CalledProcessError(1, command)
@@ -146,30 +114,6 @@ class Test一覧の更新:
              "--signer-workflow", "example/server/.github/workflows/release.yml", "--source-ref", "refs/tags/v1.2.3"]
             for name in ("server_mac.tar.gz", "server_windows.zip")
         ]
-
-    def test_npmのファイルは_npmに登録されたビルド来歴の証明で確かめる(self, repository: FakeRepository):
-        repository.define_npm_plugin(NPM_ATTESTATION)
-        repository.set_npm_attestations(NPM_PUBLISH_TYPE, NPM_PROVENANCE_TYPE)
-
-        update_plugin_assets.main()
-
-        assert repository.npm_bundle == {"type": NPM_PROVENANCE_TYPE}
-        assert repository.attestation_commands == [
-            ["gh", "attestation", "verify", "server-1.2.3.tgz", "--repo", "example/server",
-             "--signer-workflow", "example/server/.github/workflows/release.yml", "--source-ref", "refs/tags/1.2.3",
-             "--bundle", "bundle.json", "--digest-alg", "sha512"],
-        ]
-        assert repository.assets("a") == (
-            f"server {NPM_URL}/server-1.2.3.tgz {sha256_of(b'npm')} package-1.2.3/index.js\n")
-
-    def test_ビルド来歴の設定がなければ_チェックサムだけで確かめる(self, repository: FakeRepository):
-        repository.define_npm_plugin('checksums = "checksums.txt"')
-        repository.release_files[f"{NPM_URL}/checksums.txt"] = checksums_of(repository.archives)
-
-        update_plugin_assets.main()
-
-        assert repository.attestation_commands == []
-        assert repository.assets("a") != OLD_ASSETS
 
 
 class Test検証の失敗:
@@ -218,24 +162,6 @@ class Test検証の失敗:
         del repository.release_files[f"{RELEASE_URL}/server_windows.zip"]
 
         with pytest.raises(urllib.error.URLError):
-            update_plugin_assets.main()
-
-        assert repository.assets("a") == OLD_ASSETS
-
-    @pytest.mark.parametrize("predicate_types", [[], [NPM_PUBLISH_TYPE]])
-    def test_npmにビルド来歴の証明がなければ_止まる(self, repository: FakeRepository, predicate_types: list[str]):
-        repository.define_npm_plugin(NPM_ATTESTATION)
-        repository.set_npm_attestations(*predicate_types)
-
-        with pytest.raises(SystemExit, match="ビルド来歴の証明がありません"):
-            update_plugin_assets.main()
-
-        assert repository.assets("a") == OLD_ASSETS
-
-    def test_検証の方法が1つも設定されていなければ_止まる(self, repository: FakeRepository):
-        repository.define_npm_plugin("")
-
-        with pytest.raises(SystemExit, match="検証の方法が設定されていません"):
             update_plugin_assets.main()
 
         assert repository.assets("a") == OLD_ASSETS

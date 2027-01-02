@@ -1,32 +1,9 @@
-[[chatwork]]
-# renovate: datasource=node-version depName=node
-version = "24.24.0"
-download_url = "https://nodejs.org/dist/v{version}"
-checksums = "SHASUMS256.txt"
-
-[chatwork.assets]
-Darwin-arm64 = { archive = "node-v{version}-darwin-arm64.tar.gz", executable = "node-v{version}-darwin-arm64/bin/node" }
-Darwin-x86_64 = { archive = "node-v{version}-darwin-x64.tar.gz", executable = "node-v{version}-darwin-x64/bin/node" }
-Linux-x86_64 = { archive = "node-v{version}-linux-x64.tar.gz", executable = "node-v{version}-linux-x64/bin/node" }
-Windows-AMD64 = { archive = "node-v{version}-win-x64.zip", executable = "node-v{version}-win-x64/node.exe" }
-Windows-ARM64 = { archive = "node-v{version}-win-arm64.zip", executable = "node-v{version}-win-arm64/node.exe" }
-
-[[chatwork]]
-# renovate: datasource=npm depName=@chatwork/mcp-server
-version = "1.0.0"
-download_url = "https://registry.npmjs.org/@chatwork/mcp-server/-"
-repository = "chatwork/chatwork-mcp-server"
-release_workflow = ".github/workflows/deploy.yaml"
-npm_attestations_url = "https://registry.npmjs.org/-/npm/v1/attestations/@chatwork%2fmcp-server@{version}"
-
-[chatwork.assets]
-chatwork-mcp-server = { archive = "mcp-server-{version}.tgz", executable = "package/dist/index.js" }
+# 各プラグインが初回の起動時に取得するファイル。表の名前は plugins/ のディレクトリ名、assets のキーは実行環境の名前
 
 [[github-readonly]]
 repository = "github/github-mcp-server"
 # renovate: datasource=github-releases depName=github/github-mcp-server
 version = "v2.4.2"
-download_url = "https://github.com/github/github-mcp-server/releases/download/{version}"
 release_workflow = ".github/workflows/goreleaser.yml"
 checksums = "github-mcp-server_{version_number}_checksums.txt"
 

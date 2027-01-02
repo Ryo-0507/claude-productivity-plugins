@@ -1,10 +1,9 @@
 {
   "mcpServers": {
     "chatwork": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/bootstrap/start",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/launcher.ts"],
+      "command": "bun",
+      "args": ["run", "--cwd", "${CLAUDE_PLUGIN_ROOT}", "--shell=bun", "--silent", "start"],
       "env": {
-        "NODE_USE_ENV_PROXY": "1",
         "CHATWORK_API_TOKEN": "${user_config.api_token}",
         "CHATWORK_ALLOW_POST": "${CHATWORK_ALLOW_POST:-${user_config.allow_post}}",
         "CHATWORK_ALLOW_TASK": "${CHATWORK_ALLOW_TASK:-${user_config.allow_task}}",
