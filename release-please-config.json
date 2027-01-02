@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "aa3889f2d9cf059a8e28a7c24c3f7d6314af1388",
+  "release-type": "simple",
+  "tag-separator": "--",
+  "extra-files": [
+    { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" }
+  ],
+  "changelog-sections": [
+    { "type": "feat", "section": "機能追加" },
+    { "type": "fix", "section": "修正" },
+    { "type": "perf", "section": "性能改善" },
+    { "type": "revert", "section": "取り消し" },
+    { "type": "refactor", "section": "リファクタリング" },
+    { "type": "chore", "section": "その他" }
+  ],
+  "packages": {
+    "plugins/chatwork": { "component": "chatwork" },
+    "plugins/discord-extension": { "component": "discord-extension" },
+    "plugins/github-readonly": { "component": "github-readonly" }
+  }
+}

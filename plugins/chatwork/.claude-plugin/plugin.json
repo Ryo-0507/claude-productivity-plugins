@@ -1,5 +1,6 @@
 {
   "name": "chatwork",
+  "version": "0.0.0",
   "description": "Chatworkのメッセージやタスクを確認・投稿する（非公式プラグイン）。",
   "author": {
     "name": "Ryo"

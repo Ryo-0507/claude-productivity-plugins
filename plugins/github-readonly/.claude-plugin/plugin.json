@@ -1,5 +1,6 @@
 {
   "name": "github-readonly",
+  "version": "0.0.0",
   "description": "GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
   "author": {
     "name": "Ryo"
