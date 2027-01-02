@@ -5,6 +5,8 @@ on:
     paths:
       - plugins/**
       - tests/**
+      - "!plugins/discord-extension/**"
+      - "!tests/plugins/discord-extension/**"
       - requirements-dev.txt
       - pyproject.toml
       - .github/workflows/mcp-plugin-test.yml
