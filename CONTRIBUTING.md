@@ -33,6 +33,8 @@ Renovate が PR を作る。利用者に配るものは、公開から 3 日経�
   | `fix:` `perf:` `revert:` `refactor:` `chore:` | パッチ |
   | `docs:` `test:` `ci:` `build:` `style:` | 上がらない |
 
+- PR のタイトル：`feat:` などを付けない。付けると、リリースノートに PR のタイトルとコミットが重複して載る。Renovate の PR は自動で付くため、そのままでよい
+- PR を作ったあとに同じプラグインがリリースされたとき：PR を `main` にリベースしてからマージする。しないと、リリースより古い日時のコミットがリリース PR に載らず、バージョンも上がらない
 - プラグインを増やすとき：`plugin.json` に `"version": "0.0.0"` を書き、`release-please-config.json` の `packages` に加える。最初のリリースは `1.0.0` になる
 
 ## MCP プラグインのリリース運用
