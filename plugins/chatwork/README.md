@@ -2,25 +2,19 @@
 
 Claude Code から Chatwork を操作できるようにするプラグイン。
 
-## 目的
+## 何ができるか
 
 Chatwork のメッセージやタスクの確認・投稿を、Claude Code から行えるようにする。
 
-## 配布物
+## 使い方
 
-### chatwork-mcp-server
-
-- npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を、起動時に `bun install` で取得する。2 回目以降は取得済みのものを使う
-- 取得するバージョンの記載場所：`plugins/chatwork/package.json`
-- 待機期間：3 日
-
-## 前提条件
+### 必要なもの
 
 - [Bun](https://bun.com/) 1.4 以上
   - クラウドセッション：標準で入っている
   - PC：利用者が入れておく
 
-## 認証
+### 認証
 
 - 利用者が発行した Chatwork の API トークンを使う
   - クラウドセッション：クラウド環境のネットワークシークレットに登録する。トークンはセッションの外に保存され、Chatwork への通信にだけ付く
@@ -35,16 +29,28 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 
   - PC：プラグインの設定で入力する。Mac ではキーチェーン、Windows では `~/.claude/.credentials.json` に保存される
 
-## ツールのスイッチ
+### ツールのスイッチ
 
 - 利用者がオン・オフを切り替える
-  - クラウドセッション：クラウド環境の環境変数（`plugins/chatwork/.mcp.json` の `CHATWORK_ALLOW_*`）
+  - クラウドセッション：クラウド環境の環境変数（[`.mcp.json`](.mcp.json) の `CHATWORK_ALLOW_*`）
   - PC：プラグインの設定
-- 各スイッチの対象と初期値の記載場所：`plugins/chatwork/.claude-plugin/plugin.json`
+- 各スイッチの対象と初期値の記載場所：[`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)
 - オフのツールは Claude に見せず、呼び出しも拒否する
 - 参照用のツールは常に使える
 
-## 検証
+## 仕様
+
+更新・リリース・配信の流れは [MCP プラグインのリリース運用](https://github.com/Ryo-0507/claude-productivity-plugins/blob/main/docs/operations/mcp-plugin-release.md) に従う。
+
+### 配布物
+
+#### chatwork-mcp-server
+
+- npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を、起動時に `bun install` で取得する。2 回目以降は取得済みのものを使う
+- 取得するバージョンの記載場所：[`package.json`](package.json)
+- 待機期間：3 日
+
+### 検証
 
 - バージョンの更新やプラグインの修正の PR で、配布してよいかを自動でチェックする
 - 自動チェックの内容
@@ -52,7 +58,7 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
   - chatwork-mcp-server にビルド来歴の証明が付いていること
   - すべてのツールが、「常に使える」かスイッチのどれかに分類されていること
 
-## 対象 OS
+### 対象 OS
 
 - Windows（x64・ARM）
 - Mac（Apple Silicon・Intel）
