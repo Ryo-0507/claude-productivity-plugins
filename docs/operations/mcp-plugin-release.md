@@ -11,10 +11,8 @@ sequenceDiagram
     actor M as メンテナー
     participant U as 利用者
 
-    R->>CK: PR を作る（取得するバージョンの更新・プラグイン修正）
-    CK->>CK: 上流の MCP サーバーのチェックサムとビルド来歴を検証し、OS ごとに起動をテスト
-    CK->>R: 取得するファイルの一覧（assets.txt）が変わったら PR にコミット
-    M->>CK: 「Approve workflows to run」を押す
-    CK-->>M: 再チェック OK
+    R->>CK: PR を作る（取得するバージョンとハッシュの更新・プラグイン修正）
+    CK->>CK: 上流の MCP サーバーのハッシュとビルド来歴を検証し、OS ごとに起動をテスト
+    CK-->>M: チェック OK
     M->>U: 承認してマージ → 配信
 ```

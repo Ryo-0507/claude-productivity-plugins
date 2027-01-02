@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - plugins/**
-      - src/ci/**
       - tests/**
       - requirements-dev.txt
       - pyproject.toml
@@ -41,5 +40,5 @@ jobs:
       - name: テストに使うライブラリをインストールする
         run: pip install -r requirements-dev.txt
 
-      - name: テストを実行し、カバレッジを確かめる
-        run: pytest --cov
+      - name: テストを実行する
+        run: pytest

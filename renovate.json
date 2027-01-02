@@ -2,17 +2,15 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "semanticCommits": "enabled",
-  "gitIgnoredAuthors": [
-    "41898282+github-actions[bot]@users.noreply.github.com"
-  ],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "各 MCP プラグインが取得する上流のバージョン（src/ci/plugins.toml の `# renovate:` コメントの次の行）",
-      "managerFilePatterns": ["/^src/ci/plugins\\.toml$/"],
+      "description": "各 MCP プラグインが取得する上流のバージョンとハッシュ（bootstrap/assets.txt の各行）",
+      "managerFilePatterns": ["/^plugins/[^/]+/bootstrap/assets\\.txt$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\nversion = \"(?<currentValue>[^\"]+)\""
-      ]
+        "https://github\\.com/(?<depName>[^/]+/[^/]+)/releases/download/(?<currentValue>[^/]+)/\\S+ (?<currentDigest>[0-9a-f]{64})"
+      ],
+      "datasourceTemplate": "github-release-attachments"
     }
   ],
   "packageRules": [

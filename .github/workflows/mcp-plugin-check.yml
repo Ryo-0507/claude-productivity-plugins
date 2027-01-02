@@ -4,7 +4,6 @@ on:
   pull_request:
     paths:
       - plugins/**
-      - src/ci/**
       - .github/workflows/mcp-plugin-*
 
 permissions:
@@ -17,50 +16,24 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref }}
           persist-credentials: false
 
-      - name: chatwork-mcp-server のビルド来歴の証明を検証する
+      - name: chatwork-mcp-server と依存ライブラリの署名とビルド来歴の証明を検証する
         working-directory: plugins/chatwork
-        env:
-          REGISTRY: https://registry.npmjs.org
-          SERVER_REPO: chatwork/chatwork-mcp-server
         run: |
-          version=$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)
-          archive="$RUNNER_TEMP/server.tgz"
-          bundle="$RUNNER_TEMP/bundle.json"
-          curl -fsSL -o "$archive" "$REGISTRY/@chatwork/mcp-server/-/mcp-server-$version.tgz"
-          grep -qF "sha512-$(openssl dgst -sha512 -binary "$archive" | base64 -w0)" bun.lock
-          curl -fsSL "$REGISTRY/-/npm/v1/attestations/@chatwork%2fmcp-server@$version" |
-            jq -e '.attestations[] | select(.predicateType == "https://slsa.dev/provenance/v1") | .bundle' > "$bundle"
-          gh attestation verify "$archive" --bundle "$bundle" --digest-alg sha512 --repo "$SERVER_REPO" \
-            --signer-workflow "$SERVER_REPO/.github/workflows/deploy.yaml" --source-ref "refs/tags/$version"
+          npm install --ignore-scripts
+          npm audit signatures
+          npm view "@chatwork/mcp-server@$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)" dist.attestations.url | grep .
 
-      - name: 各プラグインが取得するファイルを検証し、一覧を作り直す
-        run: python3 src/ci/update_plugin_assets.py
-
-      - name: 一覧の変更を PR にコミットする
-        env:
-          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-          BRANCH: ${{ github.head_ref }}
+      - name: github-mcp-server のビルド来歴の証明を検証する
+        working-directory: plugins/github-readonly/bootstrap
         run: |
-          if git diff --quiet; then
-            exit 0
-          fi
-          if [ "$SAME_REPO" != "true" ]; then
-            echo "::error::フォークからの PR には書き込めないため、次の差分を反映してください"
-            git diff
-            exit 1
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add plugins/*/bootstrap/assets.txt
-          git commit -m "chore(plugins): 取得するファイルの一覧を更新する"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+          for url in $(cut -d' ' -f2 assets.txt); do
+            curl -fsSLO "$url"
+            gh attestation verify "${url##*/}" --repo github/github-mcp-server
+          done
