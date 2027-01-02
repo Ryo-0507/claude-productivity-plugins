@@ -12,7 +12,7 @@ export class McpServerProcess implements AsyncDisposable {
   private constructor(command: string[], env: Env) {
     // node:child_process は Windows で .cmd を起動できないため、Bun.spawn を使う
     this.process = Bun.spawn(command, { env, stdin: "pipe", stdout: "pipe", stderr: "inherit" });
-    this.lines = createInterface({ input: Readable.fromWeb(this.process.stdout) })[Symbol.asyncIterator]();
+    this.lines = createInterface({ input: Readable.from(this.process.stdout) })[Symbol.asyncIterator]();
   }
 
   static async start(command: string[], env: Env): Promise<McpServerProcess> {

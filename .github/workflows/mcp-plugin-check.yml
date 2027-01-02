@@ -3,8 +3,11 @@ name: mcp-plugin-check
 on:
   pull_request:
     paths:
-      - plugins/**
-      - .github/workflows/mcp-plugin-*
+      - plugins/chatwork/**
+      - plugins/github-readonly/**
+      - package.json
+      - .github/workflows/mcp-plugin-check.yml
+      - "!**/README.md"
 
 permissions:
   contents: read
@@ -23,10 +26,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: oven-sh/setup-bun@v2
+
       - name: chatwork-mcp-server と依存ライブラリの署名とビルド来歴の証明を検証する
         working-directory: plugins/chatwork
         run: |
-          npm install --ignore-scripts
+          bun install --frozen-lockfile
           npm audit signatures
           npm view "@chatwork/mcp-server@$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)" dist.attestations.url | grep .
 

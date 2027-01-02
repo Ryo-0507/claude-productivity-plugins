@@ -1,0 +1,28 @@
+name: typecheck
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: typecheck-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: ライブラリをインストールする
+        run: bun install --frozen-lockfile
+
+      - name: 型をチェックする
+        run: bun run typecheck

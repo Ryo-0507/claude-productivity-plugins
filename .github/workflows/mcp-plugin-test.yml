@@ -7,7 +7,9 @@ on:
       - tests/**
       - "!plugins/discord-extension/**"
       - "!tests/plugins/discord-extension/**"
+      - package.json
       - .github/workflows/mcp-plugin-test.yml
+      - "!**/README.md"
 
 permissions:
   contents: read
@@ -30,8 +32,6 @@ jobs:
           persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.5.0"
 
       - name: テストを実行する
         run: bun test ./tests/plugins/chatwork ./tests/plugins/github-readonly
