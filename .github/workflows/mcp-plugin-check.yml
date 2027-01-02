@@ -28,6 +28,7 @@ jobs:
         run: |
           npm install --ignore-scripts
           npm audit signatures
+          npm view "@chatwork/mcp-server@$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)" dist.attestations.url | grep .
 
       - name: github-mcp-server のハッシュとビルド来歴の証明を検証する
         working-directory: plugins/github-readonly/bootstrap
