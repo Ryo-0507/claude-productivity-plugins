@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "semanticCommits": "enabled",
+  "lockFileMaintenance": { "enabled": true },
   "customManagers": [
     {
       "customType": "regex",
@@ -15,8 +16,9 @@
   ],
   "packageRules": [
     {
-      "description": "公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
-      "matchDepNames": ["github/github-mcp-server", "@chatwork/mcp-server", "@modelcontextprotocol/server", "zod"],
+      "description": "利用者に配るものは、公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする。lockFileMaintenance の待機は各プラグインの bunfig.toml で行う",
+      "matchFileNames": ["plugins/**"],
+      "matchUpdateTypes": ["!lockFileMaintenance"],
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
