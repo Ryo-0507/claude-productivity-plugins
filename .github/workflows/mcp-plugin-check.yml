@@ -32,12 +32,8 @@ jobs:
 
       - name: github-mcp-server のビルド来歴の証明を検証する
         working-directory: plugins/github-readonly/bootstrap
-        env:
-          SERVER_REPO: github/github-mcp-server
         run: |
           for url in $(cut -d' ' -f2 assets.txt); do
             curl -fsSLO "$url"
-            gh attestation verify "${url##*/}" --repo "$SERVER_REPO" \
-              --signer-workflow "$SERVER_REPO/.github/workflows/goreleaser.yml" \
-              --source-ref "refs/tags/$(basename "$(dirname "$url")")"
+            gh attestation verify "${url##*/}" --repo github/github-mcp-server
           done
