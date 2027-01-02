@@ -30,16 +30,14 @@ jobs:
           npm audit signatures
           npm view "@chatwork/mcp-server@$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)" dist.attestations.url | grep .
 
-      - name: github-mcp-server のハッシュとビルド来歴の証明を検証する
+      - name: github-mcp-server のビルド来歴の証明を検証する
         working-directory: plugins/github-readonly/bootstrap
         env:
           SERVER_REPO: github/github-mcp-server
         run: |
-          while read -r _ url sha256 _; do
-            archive="$RUNNER_TEMP/${url##*/}"
-            version=$(basename "$(dirname "$url")")
-            curl -fsSL -o "$archive" "$url"
-            echo "$sha256  $archive" | sha256sum --check
-            gh attestation verify "$archive" --repo "$SERVER_REPO" \
-              --signer-workflow "$SERVER_REPO/.github/workflows/goreleaser.yml" --source-ref "refs/tags/$version"
-          done < assets.txt
+          for url in $(cut -d' ' -f2 assets.txt); do
+            curl -fsSLO "$url"
+            gh attestation verify "${url##*/}" --repo "$SERVER_REPO" \
+              --signer-workflow "$SERVER_REPO/.github/workflows/goreleaser.yml" \
+              --source-ref "refs/tags/$(basename "$(dirname "$url")")"
+          done

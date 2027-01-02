@@ -43,11 +43,11 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ### .github/workflows/mcp-plugin-check.yml
 
-- `assets.txt` のハッシュが公式リリースのファイルと一致することと、ビルド来歴の証明（attestation）を検証する
+- `assets.txt` の各ファイルの、ビルド来歴の証明（attestation）を検証する
 
 ### tests/plugins/github-readonly/test_start.py
 
-- 対象 OS で起動し、書き込み用のツールが 0 個であることを確かめる
+- 対象 OS で `assets.txt` のファイルを取得して起動し、ハッシュが一致することと、書き込み用のツールが 0 個であることを確かめる
 
 ## 対象 OS
 
