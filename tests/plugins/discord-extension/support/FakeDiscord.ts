@@ -1,6 +1,6 @@
 import { type Mock, spyOn } from "bun:test";
 
-export type FakeResponse = { status?: number; body: unknown };
+export type FakeResponse = { status?: number; body?: unknown };
 
 /** Discord との通信と待ち時間だけを偽物にし、届いたリクエストを記録する。 */
 export class FakeDiscord {
@@ -9,7 +9,7 @@ export class FakeDiscord {
 
   respond(...responses: FakeResponse[]): void {
     for (const { status = 200, body } of responses) {
-      this.fetchMock.mockResolvedValueOnce(Response.json(body, { status }));
+      this.fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
     }
   }
 
@@ -17,8 +17,15 @@ export class FakeDiscord {
     return this.fetchMock.mock.calls.map(([url, init]) => {
       const { origin, pathname, searchParams } = new URL(String(url));
       const authorization = new Headers(init?.headers).get("Authorization");
-      return { url: origin + pathname, params: searchParams, authorization };
+      return { method: init?.method, url: origin + pathname, params: searchParams, authorization, body: init?.body };
     });
+  }
+
+  /** 書き込みのリクエストを、メソッド・パス・本文の組で返す。 */
+  get writes() {
+    return this.requests
+      .filter(({ method }) => method !== "GET")
+      .map(({ method, url, body }) => [method, url, body && JSON.parse(String(body))]);
   }
 
   get waitedMs() {

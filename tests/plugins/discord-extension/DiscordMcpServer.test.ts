@@ -177,6 +177,220 @@ describe("search_members", () => {
   });
 });
 
+const CHANNEL_ID = "5";
+const TEXT_CHANNEL = { body: { id: CHANNEL_ID, name: "雑談", type: 0, guild_id: GUILD_ID } };
+const CHANNEL_URL = `${API_URL}/channels/${CHANNEL_ID}`;
+const MENTION_ONLY_PEOPLE = { parse: ["users"], replied_user: true };
+const linkTo = (id: string) => `https://discord.com/channels/${GUILD_ID}/${CHANNEL_ID}/${id}`;
+const sentMessage = (id: string, content = "こんにちは") => ({
+  id,
+  content,
+  channel_id: CHANNEL_ID,
+  timestamp: "2026-12-01T00:00:00+00:00",
+  author: { id: "7", username: "taro", global_name: "太郎" },
+});
+
+const INVALID_CONTENTS: [string, object][] = [
+  ["本文：空", { content: "" }],
+  ["本文：上限を 1 文字超える", { content: "あ".repeat(2001) }],
+];
+const INVALID_CHANNELS: [string, object][] = [
+  ["チャンネル：ID ではなく名前", { channelId: "general" }],
+  ["チャンネル：別の API を指すパス", { channelId: "../users" }],
+];
+const INVALID_MESSAGES: [string, object][] = [
+  ["メッセージ：ID がない", { messageId: undefined }],
+  ["メッセージ：別の API を指すパス", { messageId: "1/../2" }],
+];
+
+describe("read_messages", () => {
+  const read = (input: object = {}) => claude.callTool("read_messages", { channelId: CHANNEL_ID, ...input });
+
+  test.each<[string, object, Record<string, string>]>([
+    ["指定なし", {}, { limit: "50" }],
+    ["件数：下限の 1 件", { limit: 1 }, { limit: "1" }],
+    ["件数：上限の 100 件", { limit: 100 }, { limit: "100" }],
+    ["続き", { before: "9" }, { limit: "50", before: "9" }],
+    ["前後", { around: "9" }, { limit: "50", around: "9" }],
+  ])("受け付ける範囲 %s", async (_, input, expected) => {
+    discord.respond(TEXT_CHANNEL, { body: [] });
+
+    expect(await read(input)).toEqual({ isError: false, text: "メッセージはありません" });
+
+    const request = discord.requests[1]!;
+    expect(request.url).toBe(`${CHANNEL_URL}/messages`);
+    expect(Object.fromEntries(request.params)).toEqual(expected);
+  });
+
+  test.each<[string, object]>([
+    ["件数：下限より 1 少ない", { limit: 0 }],
+    ["件数：上限より 1 多い", { limit: 101 }],
+    ["続きと前後の両方", { before: "9", around: "9" }],
+    ...INVALID_CHANNELS,
+  ])("受け付けない範囲 %s", async (_, input) => {
+    expect((await read(input)).isError).toBe(true);
+    expect(discord.requests).toEqual([]);
+  });
+
+  test("新しい順に届いたメッセージを、古い順に返す", async () => {
+    discord.respond(TEXT_CHANNEL, { body: [sentMessage("11", "返事"), sentMessage("10", "質問")] });
+
+    expect((await read()).text).toBe(
+      [
+        `太郎 2026-12-01T00:00:00.000Z ${linkTo("10")}\n質問`,
+        `太郎 2026-12-01T00:00:00.000Z ${linkTo("11")}\n返事`,
+      ].join("\n\n"),
+    );
+  });
+});
+
+describe("post_message", () => {
+  const post = (input: object = {}) =>
+    claude.callTool("post_message", { channelId: CHANNEL_ID, content: "こんにちは", ...input });
+
+  test.each<[string, object, object]>([
+    ["本文：1 文字", { content: "a" }, { content: "a" }],
+    ["本文：上限の 2000 文字", { content: "あ".repeat(2000) }, { content: "あ".repeat(2000) }],
+    ["返信", { replyToId: "9" }, { content: "こんにちは", message_reference: { message_id: "9" } }],
+  ])("個人宛てだけが通知される形で投稿する %s", async (_, input, expected) => {
+    discord.respond(TEXT_CHANNEL, { body: sentMessage("10") });
+
+    expect(await post(input)).toEqual({ isError: false, text: `投稿しました：${linkTo("10")}` });
+    expect(discord.writes).toEqual([
+      ["POST", `${CHANNEL_URL}/messages`, { ...expected, allowed_mentions: MENTION_ONLY_PEOPLE }],
+    ]);
+  });
+
+  test.each<[string, object]>([
+    ...INVALID_CONTENTS,
+    ...INVALID_CHANNELS,
+    ["返信先：ID ではない", { replyToId: "abc" }],
+  ])("受け付けない投稿 %s", async (_, input) => {
+    expect((await post(input)).isError).toBe(true);
+    expect(discord.requests).toEqual([]);
+  });
+
+  test("チャンネルが見つからなければ、投稿しない", async () => {
+    discord.respond({ status: 404, body: { message: "Unknown Channel" } });
+
+    expect((await post()).isError).toBe(true);
+    expect(discord.writes).toEqual([]);
+  });
+
+  test("回数制限中なら、待ってから同じ内容で投稿する", async () => {
+    discord.respond(TEXT_CHANNEL, { status: 429, body: { retry_after: 1 } }, { body: sentMessage("10") });
+
+    expect((await post()).isError).toBe(false);
+
+    const [limited, retried] = discord.writes;
+    expect(discord.writes).toHaveLength(2);
+    expect(retried).toEqual(limited!);
+  });
+});
+
+describe("edit_message", () => {
+  const edit = (input: object = {}) =>
+    claude.callTool("edit_message", { channelId: CHANNEL_ID, messageId: "10", content: "修正", ...input });
+
+  test("個人宛てだけが通知される形で、本文を書き換える", async () => {
+    discord.respond(TEXT_CHANNEL, { body: sentMessage("10", "修正") });
+
+    expect(await edit()).toEqual({ isError: false, text: `編集しました：${linkTo("10")}` });
+    expect(discord.writes).toEqual([
+      ["PATCH", `${CHANNEL_URL}/messages/10`, { content: "修正", allowed_mentions: MENTION_ONLY_PEOPLE }],
+    ]);
+  });
+
+  test.each([...INVALID_CONTENTS, ...INVALID_CHANNELS, ...INVALID_MESSAGES])(
+    "受け付けない編集 %s",
+    async (_, input) => {
+      expect((await edit(input)).isError).toBe(true);
+      expect(discord.requests).toEqual([]);
+    },
+  );
+});
+
+describe("delete_message", () => {
+  const remove = (input: object = {}) =>
+    claude.callTool("delete_message", { channelId: CHANNEL_ID, messageId: "10", ...input });
+
+  test("指定した 1 件だけを削除する", async () => {
+    discord.respond({ status: 204 });
+
+    expect(await remove()).toEqual({ isError: false, text: "削除しました（ID: 10）" });
+    expect(discord.writes).toEqual([["DELETE", `${CHANNEL_URL}/messages/10`, undefined]]);
+  });
+
+  test("権限がなければ、その旨を伝える", async () => {
+    discord.respond({ status: 403, body: { message: "Missing Permissions" } });
+
+    const { isError, text } = await remove();
+
+    expect(isError).toBe(true);
+    expect(text).toContain("Missing Permissions");
+  });
+
+  test.each([...INVALID_CHANNELS, ...INVALID_MESSAGES])("受け付けない削除 %s", async (_, input) => {
+    expect((await remove(input)).isError).toBe(true);
+    expect(discord.requests).toEqual([]);
+  });
+});
+
+describe("create_thread", () => {
+  const create = (input: object) =>
+    claude.callTool("create_thread", { channelId: CHANNEL_ID, name: "相談", ...input });
+  const channelOfType = (type: number) => ({ body: { ...TEXT_CHANNEL.body, type } });
+  const CREATED = { status: 201, body: { id: "20", name: "相談", type: 11, guild_id: GUILD_ID } };
+  const CREATED_TEXT = `スレッド「相談」を作りました：https://discord.com/channels/${GUILD_ID}/20`;
+
+  test.each([
+    ["1 文字", "a"],
+    ["上限の 100 文字", "あ".repeat(100)],
+  ])("メッセージからスレッドを作る 名前：%s", async (_, name) => {
+    discord.respond(CREATED);
+
+    expect(await create({ messageId: "10", name })).toEqual({ isError: false, text: CREATED_TEXT });
+    expect(discord.writes).toEqual([["POST", `${CHANNEL_URL}/messages/10/threads`, { name }]]);
+  });
+
+  test.each([
+    ["フォーラム", 15],
+    ["メディア", 16],
+  ])("%sに、個人宛てだけが通知される形で投稿を作る", async (_, type) => {
+    discord.respond(channelOfType(type), CREATED);
+
+    expect(await create({ content: "質問です" })).toEqual({ isError: false, text: CREATED_TEXT });
+    expect(discord.writes).toEqual([
+      [
+        "POST",
+        `${CHANNEL_URL}/threads`,
+        { name: "相談", message: { content: "質問です", allowed_mentions: MENTION_ONLY_PEOPLE } },
+      ],
+    ]);
+  });
+
+  test("フォーラムではないチャンネルに本文を指定したら、作らずに伝える", async () => {
+    discord.respond(TEXT_CHANNEL);
+
+    const { isError, text } = await create({ content: "質問です" });
+
+    expect(isError).toBe(true);
+    expect(text).toContain("フォーラムではない");
+    expect(discord.writes).toEqual([]);
+  });
+
+  test.each<[string, object]>([
+    ["メッセージも本文もない", {}],
+    ["メッセージと本文の両方", { messageId: "10", content: "質問です" }],
+    ["名前：空", { messageId: "10", name: "" }],
+    ["名前：上限を 1 文字超える", { messageId: "10", name: "あ".repeat(101) }],
+    ...INVALID_CONTENTS,
+  ])("受け付けないスレッド %s", async (_, input) => {
+    expect((await create(input)).isError).toBe(true);
+    expect(discord.requests).toEqual([]);
+  });
+});
+
 describe("Discord との通信", () => {
   const FOUND = { body: [] };
   const rateLimited = (retry_after: number) => ({ status: 429, body: { retry_after } });

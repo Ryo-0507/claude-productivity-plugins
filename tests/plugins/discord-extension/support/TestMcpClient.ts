@@ -2,9 +2,9 @@ import { InMemoryTransport } from "../../../../plugins/discord-extension/node_mo
 import { DiscordClient } from "../../../../plugins/discord-extension/src/client/discordclient/DiscordClient.ts";
 import { DiscordHttpClient } from "../../../../plugins/discord-extension/src/client/httpclient/DiscordHttpClient.ts";
 import { DiscordMcpServer } from "../../../../plugins/discord-extension/src/mcp/DiscordMcpServer.ts";
-import { ListChannelsTool } from "../../../../plugins/discord-extension/src/tools/ListChannelsTool.ts";
-import { SearchMembersTool } from "../../../../plugins/discord-extension/src/tools/SearchMembersTool.ts";
-import { SearchMessagesTool } from "../../../../plugins/discord-extension/src/tools/SearchMessagesTool.ts";
+import { createTools } from "../../../../plugins/discord-extension/src/mcp/createTools.ts";
+
+const ALL_ON = { DISCORD_ALLOW_POST: "true", DISCORD_ALLOW_DELETE: "true" };
 
 /** DiscordMcpServer を本物の部品で組み立てて起動し、Claude Code の代わりに呼び出す。 */
 export class TestMcpClient {
@@ -13,11 +13,7 @@ export class TestMcpClient {
   static async connect(token: string): Promise<TestMcpClient> {
     const [client, server] = InMemoryTransport.createLinkedPair();
     const discord = new DiscordClient(new DiscordHttpClient(token));
-    new DiscordMcpServer([
-      new SearchMessagesTool(discord),
-      new ListChannelsTool(discord),
-      new SearchMembersTool(discord),
-    ]).start(server);
+    new DiscordMcpServer(createTools(discord, ALL_ON)).start(server);
     await client.start();
 
     const testClient = new TestMcpClient(client);
