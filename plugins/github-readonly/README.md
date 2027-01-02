@@ -15,7 +15,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ## 仕様
 
-更新・リリース・配信の流れは [MCP プラグインのリリース運用](https://github.com/Ryo-0507/claude-productivity-plugins/blob/main/docs/operations/mcp-plugin-release.md) に従う。
+更新・リリース・配信の流れは [MCP プラグインのリリース運用](https://github.com/Ryo-0507/claude-productivity-plugins/blob/main/CONTRIBUTING.md) に従う。
 
 ### 配布物
 
