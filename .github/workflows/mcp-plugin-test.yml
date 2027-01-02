@@ -42,3 +42,29 @@ jobs:
 
       - name: テストを実行する
         run: pytest
+
+  test-min-bun:
+    strategy:
+      matrix:
+        # 利用者に案内している下限。bun-version に直接書くと Renovate が上げてしまう。
+        bun: ["1.4.0"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ matrix.bun }}
+
+      - name: テストに使うライブラリをインストールする
+        run: pip install -r requirements-dev.txt
+
+      - name: Bun を使うプラグインのテストを実行する
+        run: pytest tests/plugins/chatwork
