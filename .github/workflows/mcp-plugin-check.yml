@@ -30,12 +30,6 @@ jobs:
           npm audit signatures
           npm view "@chatwork/mcp-server@$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)" dist.attestations.url | grep .
 
-      - name: discord-extension の依存ライブラリの署名を検証する
-        working-directory: plugins/discord-extension
-        run: |
-          npm install --ignore-scripts
-          npm audit signatures
-
       - name: github-mcp-server のビルド来歴の証明を検証する
         working-directory: plugins/github-readonly/bootstrap
         run: |

@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { IDiscordClient } from "../client/discordclient/IDiscordClient.ts";
-import { discordId } from "./discordId.ts";
+import { DiscordId } from "../models/DiscordId.ts";
 import type { ITool } from "./ITool.ts";
 
 const inputSchema = z.object({
-  guildId: discordId.describe("サーバーの ID（list_channels で調べる）"),
+  guildId: DiscordId.describe("サーバーの ID（list_channels で調べる）"),
   name: z.string().min(1).describe("ユーザー名またはニックネームの先頭の文字"),
 });
 
