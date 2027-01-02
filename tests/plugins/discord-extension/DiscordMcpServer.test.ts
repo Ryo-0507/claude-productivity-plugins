@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
-import { FakeDiscord } from "./FakeDiscord.ts";
-import { TestMcpClient } from "./TestMcpClient.ts";
+import { FakeDiscord } from "./support/FakeDiscord.ts";
+import { TestMcpClient } from "./support/TestMcpClient.ts";
 
 const API_URL = "https://discord.com/api/v10";
 const GUILD_ID = "100";

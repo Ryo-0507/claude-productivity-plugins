@@ -1,10 +1,10 @@
-import { InMemoryTransport } from "../../../plugins/discord-extension/node_modules/@modelcontextprotocol/server";
-import { DiscordClient } from "../../../plugins/discord-extension/src/client/discordclient/DiscordClient.ts";
-import { DiscordHttpClient } from "../../../plugins/discord-extension/src/client/httpclient/DiscordHttpClient.ts";
-import { DiscordMcpServer } from "../../../plugins/discord-extension/src/mcp/DiscordMcpServer.ts";
-import { ListChannelsTool } from "../../../plugins/discord-extension/src/tools/ListChannelsTool.ts";
-import { SearchMembersTool } from "../../../plugins/discord-extension/src/tools/SearchMembersTool.ts";
-import { SearchMessagesTool } from "../../../plugins/discord-extension/src/tools/SearchMessagesTool.ts";
+import { InMemoryTransport } from "../../../../plugins/discord-extension/node_modules/@modelcontextprotocol/server";
+import { DiscordClient } from "../../../../plugins/discord-extension/src/client/discordclient/DiscordClient.ts";
+import { DiscordHttpClient } from "../../../../plugins/discord-extension/src/client/httpclient/DiscordHttpClient.ts";
+import { DiscordMcpServer } from "../../../../plugins/discord-extension/src/mcp/DiscordMcpServer.ts";
+import { ListChannelsTool } from "../../../../plugins/discord-extension/src/tools/ListChannelsTool.ts";
+import { SearchMembersTool } from "../../../../plugins/discord-extension/src/tools/SearchMembersTool.ts";
+import { SearchMessagesTool } from "../../../../plugins/discord-extension/src/tools/SearchMessagesTool.ts";
 
 /** DiscordMcpServer を本物の部品で組み立てて起動し、Claude Code の代わりに呼び出す。 */
 export class TestMcpClient {
