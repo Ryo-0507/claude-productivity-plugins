@@ -50,7 +50,7 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
   - OS に合う github-mcp-server を取得し、`assets.txt` の sha256 と一致したときだけ起動する
 - `.github/workflows/mcp-plugin-check.yml`
   - `assets.txt` の各ファイルの、ビルド来歴の証明（attestation）を検証する
-- `tests/plugins/github-readonly/test_start.py`
+- `tests/plugins/github-readonly/start.test.ts`
   - 対象 OS で `assets.txt` のファイルを取得して起動し、ハッシュが一致することと、書き込み用のツールが 0 個であることを確かめる
 
 ### 対象 OS
