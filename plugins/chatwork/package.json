@@ -1,0 +1,12 @@
+{
+  "name": "chatwork-plugin",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "bun install --frozen-lockfile --no-summary && bun launcher.ts"
+  },
+  "dependencies": {
+    "@chatwork/mcp-server": "1.0.0"
+  }
+}

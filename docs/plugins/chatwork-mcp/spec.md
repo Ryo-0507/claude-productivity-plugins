@@ -10,16 +10,15 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 
 ### chatwork-mcp-server
 
-- npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を使う
-- 取得するバージョンの記載場所：`src/ci/plugins.toml`
+- npm で公開されている [chatwork/chatwork-mcp-server](https://github.com/chatwork/chatwork-mcp-server) を、起動時に `bun install` で取得する。2 回目以降は取得済みのものを使う
+- 取得するバージョンの記載場所：`plugins/chatwork/package.json`
 - 待機期間：3 日
 
-### Node.js
+## 前提条件
 
-- chatwork-mcp-server を動かすために使う
-- プラグインが初回の起動時に [nodejs.org](https://nodejs.org/) から取得する。利用者やクラウドセッションの Node.js は使わず、変更もしない
-- 取得するバージョンの記載場所：`src/ci/plugins.toml`
-- 待機期間：3 日
+- [Bun](https://bun.com/) 1.4 以上
+  - クラウドセッション：標準で入っている
+  - PC：利用者が入れておく
 
 ## 認証
 
