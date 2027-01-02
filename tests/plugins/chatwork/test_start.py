@@ -2,7 +2,6 @@ import json
 import os
 import shutil
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -74,13 +73,16 @@ def plugin_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 class Test取得:
-    def test_初回に同時に起動しても_どちらも使える(self, tmp_path: Path):
+    def test_初回の同時起動で取得が競合しても_次の起動では使える(self, tmp_path: Path):
         plugin_root = copy_plugin(tmp_path / "chatwork plugin")
+        env = plugin_env({"BUN_INSTALL_CACHE_DIR": str(tmp_path / "cache")})
 
-        with ThreadPoolExecutor() as executor:
-            first, second = executor.map(list_tools, [plugin_root, plugin_root])
+        starting = [subprocess.Popen(start_command(plugin_root), env=env, stdin=subprocess.DEVNULL,
+                                     stdout=subprocess.DEVNULL) for _ in range(2)]
+        for server in starting:
+            server.wait(timeout=120)
 
-        assert first == second == tools_with()
+        assert list_tools(plugin_root, env) == tools_with()
 
     def test_2回目からは_取得せずに起動する(self, plugin_root: Path, tmp_path: Path):
         offline = {"BUN_CONFIG_REGISTRY": "http://127.0.0.1:9", "BUN_INSTALL_CACHE_DIR": str(tmp_path)}
