@@ -104,7 +104,8 @@ Discord のメッセージの検索・閲覧・投稿を、Claude Code から行
 ### 更新と配信
 
 - MCP サーバーの変更は人が、依存ライブラリの更新は Renovate が PR を作る
-- 自動チェックを通った PR を、メンテナーが承認してマージすると利用者に配信される
+- 自動チェックを通った PR を、メンテナーが承認してマージする
+- 利用者への配信は、[リリース](https://github.com/Ryo-0507/claude-productivity-plugins/blob/main/CONTRIBUTING.md#リリース) の手順に従う
 
 ### 検証
 
