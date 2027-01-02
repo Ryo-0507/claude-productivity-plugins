@@ -1,0 +1,4 @@
+[install]
+registry = "https://registry.npmjs.org/"
+# 公開から 3 日（秒）。renovate.json の待機期間と揃える
+minimumReleaseAge = 259200

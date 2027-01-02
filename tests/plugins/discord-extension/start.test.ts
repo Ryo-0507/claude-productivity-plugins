@@ -1,10 +1,8 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { spawn } from "node:child_process";
-import { once } from "node:events";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { createInterface } from "node:readline";
+import { type Env, McpServerProcess } from "../support/McpServerProcess.ts";
 
 const PLUGIN_ROOT = join(import.meta.dir, "../../../plugins/discord-extension");
 const MCP_SERVER = JSON.parse(readFileSync(join(PLUGIN_ROOT, ".mcp.json"), "utf8")).mcpServers["discord-extension"];
@@ -25,32 +23,11 @@ afterAll(() => {
   rmSync(workDir, { recursive: true, force: true });
 });
 
-/** プラグインを起動し、1 つだけリクエストを送って、結果を返す。 */
-async function request(method: string, params: object = {}, settings: Record<string, string> = {}) {
+async function request(method: string, params: object = {}, settings: Env = {}) {
   const args = MCP_SERVER.args.map((arg: string) => arg.replace("${CLAUDE_PLUGIN_ROOT}", pluginRoot));
-  const server = spawn(process.execPath, args, {
-    env: { ...process.env, DISCORD_BOT_TOKEN: "", CLAUDE_CODE_REMOTE: "", ...settings },
-    stdio: ["pipe", "pipe", "inherit"],
-  });
-  const clientInfo = { name: "test", version: "0" };
-  const messages = [
-    { id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo } },
-    { method: "notifications/initialized" },
-    { id: 2, method, params },
-  ];
-  for (const message of messages) {
-    server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", ...message })}\n`);
-  }
-
-  for await (const line of createInterface({ input: server.stdout })) {
-    const response = JSON.parse(line);
-    if (response.id === 2) {
-      server.stdin.end();
-      await once(server, "exit");
-      return response.result;
-    }
-  }
-  throw new Error(`${method} に応答せずに終了しました`);
+  const env = { ...process.env, DISCORD_BOT_TOKEN: "", CLAUDE_CODE_REMOTE: "", ...settings };
+  await using server = await McpServerProcess.start([process.execPath, ...args], env);
+  return (await server.request(method, params)).result;
 }
 
 const callListChannels = async (settings: Record<string, string>) =>

@@ -5,7 +5,10 @@ on:
     paths:
       - plugins/discord-extension/**
       - tests/plugins/discord-extension/**
+      - tests/plugins/support/**
+      - package.json
       - .github/workflows/discord-extension-test.yml
+      - "!**/README.md"
 
 permissions:
   contents: read
@@ -24,8 +27,6 @@ jobs:
           persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.5.0"
 
       - name: プラグインが使うライブラリをインストールする
         working-directory: plugins/discord-extension
