@@ -8,6 +8,14 @@ Claude Code から GitHub を**参照だけ**できるようにするプラグ�
 
 ## 使い方
 
+### インストール
+
+- PC：Claude Code で次のコマンドを実行する
+
+  ```
+  /plugin install github-readonly --marketplace Ryo-0507/claude-productivity-plugins
+  ```
+
 ### 認証
 
 - 初回にブラウザから GitHub にログインする（github-mcp-server に組み込まれた OAuth を使う）

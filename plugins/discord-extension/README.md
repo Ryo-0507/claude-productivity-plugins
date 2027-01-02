@@ -18,6 +18,15 @@ Claude Code から使える Discord の機能を増やすプラグイン。
   - サーバーでの権限：「チャンネルを見る」「メッセージ履歴を読む」
   - [Developer Portal](https://discord.com/developers/applications) の設定：Message Content Intent をオンにする
 
+### インストール
+
+- クラウドセッション：[claude.ai のプラグイン画面](https://claude.ai/customize/plugins)の「Add marketplace」で `Ryo-0507/claude-productivity-plugins` を追加し、`discord-extension` を追加する
+- PC：Claude Code で次のコマンドを実行する
+
+  ```
+  /plugin install discord-extension --marketplace Ryo-0507/claude-productivity-plugins
+  ```
+
 ### 認証
 
 - Bot のトークンを使う。公式プラグインと同じ Bot でよい
