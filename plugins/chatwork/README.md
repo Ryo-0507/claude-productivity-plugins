@@ -32,7 +32,7 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 ### ツールのスイッチ
 
 - 利用者がオン・オフを切り替える
-  - クラウドセッション：クラウド環境の環境変数（[`.mcp.json`](.mcp.json) の `CHATWORK_ALLOW_*`）
+  - クラウドセッション：クラウド環境の環境変数（[`.mcp.json`](.mcp.json) の `CHATWORK_ALLOW_*`）に、オンなら `true`、オフなら `false` を入れる
   - PC：プラグインの設定
 - 各スイッチの対象と初期値の記載場所：[`.claude-plugin/plugin.json`](.claude-plugin/plugin.json)
 - オフのツールは Claude に見せず、呼び出しも拒否する
