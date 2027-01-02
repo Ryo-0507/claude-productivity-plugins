@@ -14,6 +14,15 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
   - クラウドセッション：標準で入っている
   - PC：利用者が入れておく
 
+### インストール
+
+- クラウドセッション：[claude.ai のプラグイン画面](https://claude.ai/customize/plugins)の「Add marketplace」で `Ryo-0507/claude-productivity-plugins` を追加し、`chatwork` を追加する
+- PC：Claude Code で次のコマンドを実行する
+
+  ```
+  /plugin install chatwork --marketplace Ryo-0507/claude-productivity-plugins
+  ```
+
 ### 認証
 
 - 利用者が発行した Chatwork の API トークンを使う
