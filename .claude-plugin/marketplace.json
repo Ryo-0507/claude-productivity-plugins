@@ -13,6 +13,11 @@
       "source": "./plugins/chatwork"
     },
     {
+      "name": "discord-extension",
+      "description": "公式の Discord プラグインにない機能を補う（非公式プラグイン）。",
+      "source": "./plugins/discord-extension"
+    },
+    {
       "name": "github-readonly",
       "description": "GitHubのリポジトリを読み取り専用で参照する（非公式プラグイン）。",
       "source": "./plugins/github-readonly"

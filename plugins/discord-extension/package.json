@@ -1,0 +1,13 @@
+{
+  "name": "discord-extension-plugin",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "bun install --frozen-lockfile --no-summary && bun src/main.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  }
+}

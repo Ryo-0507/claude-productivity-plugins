@@ -1,0 +1,16 @@
+{
+  "name": "discord-extension",
+  "description": "公式の Discord プラグインにない機能を補う（非公式プラグイン）。",
+  "author": {
+    "name": "Ryo"
+  },
+  "license": "MIT",
+  "userConfig": {
+    "bot_token": {
+      "type": "string",
+      "title": "Discord の Bot のトークン",
+      "description": "Discord Developer Portal の「Bot」で発行した値。クラウドセッションでは入力せず、クラウド環境のネットワークシークレットに登録する。",
+      "sensitive": true
+    }
+  }
+}

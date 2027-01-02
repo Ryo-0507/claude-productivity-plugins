@@ -16,7 +16,7 @@
   "packageRules": [
     {
       "description": "公開から 3 日経ったバージョンだけを対象にし、コミットは fix(deps): 形式にする",
-      "matchDepNames": ["github/github-mcp-server", "@chatwork/mcp-server"],
+      "matchDepNames": ["github/github-mcp-server", "@chatwork/mcp-server", "@modelcontextprotocol/server", "zod"],
       "minimumReleaseAge": "3 days",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
