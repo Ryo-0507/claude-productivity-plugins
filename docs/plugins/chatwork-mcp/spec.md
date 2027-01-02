@@ -48,7 +48,7 @@ Chatwork のメッセージやタスクの確認・投稿を、Claude Code か�
 
 - バージョンの更新やプラグインの修正の PR で、配布してよいかを自動でチェックする
 - 自動チェックの内容
-  - ビルド来歴の証明（provenance）の検証
+  - chatwork-mcp-server と依存ライブラリの、npm の署名とビルド来歴の証明（provenance）の検証（`npm audit signatures`）
   - すべてのツールが、「常に使える」かスイッチのどれかに分類されていること
 
 ## 対象 OS

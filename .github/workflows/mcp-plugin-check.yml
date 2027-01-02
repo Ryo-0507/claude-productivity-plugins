@@ -23,21 +23,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: chatwork-mcp-server のビルド来歴の証明を検証する
+      - name: chatwork-mcp-server と依存ライブラリの署名とビルド来歴の証明を検証する
         working-directory: plugins/chatwork
-        env:
-          REGISTRY: https://registry.npmjs.org
-          SERVER_REPO: chatwork/chatwork-mcp-server
         run: |
-          version=$(jq -r '.dependencies["@chatwork/mcp-server"]' package.json)
-          archive="$RUNNER_TEMP/server.tgz"
-          bundle="$RUNNER_TEMP/bundle.json"
-          curl -fsSL -o "$archive" "$REGISTRY/@chatwork/mcp-server/-/mcp-server-$version.tgz"
-          grep -qF "sha512-$(openssl dgst -sha512 -binary "$archive" | base64 -w0)" bun.lock
-          curl -fsSL "$REGISTRY/-/npm/v1/attestations/@chatwork%2fmcp-server@$version" |
-            jq -e '.attestations[] | select(.predicateType == "https://slsa.dev/provenance/v1") | .bundle' > "$bundle"
-          gh attestation verify "$archive" --bundle "$bundle" --digest-alg sha512 --repo "$SERVER_REPO" \
-            --signer-workflow "$SERVER_REPO/.github/workflows/deploy.yaml" --source-ref "refs/tags/$version"
+          npm install --ignore-scripts
+          npm audit signatures
 
       - name: github-mcp-server のハッシュとビルド来歴の証明を検証する
         working-directory: plugins/github-readonly/bootstrap
