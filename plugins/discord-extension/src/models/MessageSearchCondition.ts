@@ -2,6 +2,10 @@
 export const PAGE_SIZE = 25;
 /** 指定できる最後のページ（Discord が読み飛ばせるのは 9975 件まで） */
 export const MAX_PAGE = 400;
+/** 一度に指定できるチャンネルの数（Discord の上限） */
+export const MAX_CHANNELS = 500;
+/** 一度に指定できる投稿者の数（Discord の上限） */
+export const MAX_AUTHORS = 100;
 /** 並び順：新しい順・古い順・関連度順 */
 export const SORT_ORDERS = ["newest", "oldest", "relevance"] as const;
 /** メッセージに含まれるものの種類 */

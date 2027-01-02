@@ -2,14 +2,16 @@ import { z } from "zod";
 import type { IDiscordClient } from "../client/discordclient/IDiscordClient.ts";
 import { DiscordId } from "../models/DiscordId.ts";
 import type { Message } from "../models/Message.ts";
-import { ATTACHMENT_KINDS, MAX_PAGE, SORT_ORDERS } from "../models/MessageSearchCondition.ts";
+import {
+  ATTACHMENT_KINDS, MAX_AUTHORS, MAX_CHANNELS, MAX_PAGE, SORT_ORDERS,
+} from "../models/MessageSearchCondition.ts";
 import type { ITool } from "./ITool.ts";
 
 const inputSchema = z.object({
   guildId: DiscordId.describe("検索するサーバーの ID（list_channels で調べる）"),
   keyword: z.string().max(1024).optional().describe("本文に含まれる語"),
-  channelIds: z.array(DiscordId).optional().describe("チャンネルの ID（list_channels で調べる）。どれかに一致"),
-  authorIds: z.array(DiscordId).optional().describe("投稿者の ID（search_members で調べる）。どれかに一致"),
+  channelIds: z.array(DiscordId).max(MAX_CHANNELS).optional().describe("チャンネルの ID（list_channels で調べる）。どれかに一致"),
+  authorIds: z.array(DiscordId).max(MAX_AUTHORS).optional().describe("投稿者の ID（search_members で調べる）。どれかに一致"),
   from: z.iso.datetime({ offset: true }).optional().describe("この日時以降（例：2026-12-01T00:00:00+09:00）"),
   to: z.iso.datetime({ offset: true }).optional().describe("この日時より前（例：2027-01-01T00:00:00+09:00）"),
   has: z.array(z.enum(ATTACHMENT_KINDS)).optional().describe("メッセージに含まれるもの（file は添付ファイル全般）"),

@@ -1,12 +1,12 @@
-import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer, type Transport } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import type { ITool } from "../tools/ITool.ts";
 
 export class DiscordMcpServer {
   constructor(private readonly tools: ITool[]) {}
 
-  start(): void {
-    serveStdio(() => this.createServer());
+  start(transport?: Transport): void {
+    serveStdio(() => this.createServer(), { transport });
   }
 
   private createServer(): McpServer {
