@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { IDiscordClient } from "../client/discordclient/IDiscordClient.ts";
 import { DiscordId } from "../models/DiscordId.ts";
+import { formatMessage } from "../models/Message.ts";
 import {
   ATTACHMENT_KINDS, MAX_AUTHORS, MAX_CHANNELS, MAX_PAGE, SORT_ORDERS,
 } from "../models/MessageSearchCondition.ts";
-import { formatMessage } from "./formatMessage.ts";
 import type { ITool } from "./ITool.ts";
 
 const inputSchema = z.object({

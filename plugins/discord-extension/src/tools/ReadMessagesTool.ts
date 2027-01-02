@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { IDiscordClient } from "../client/discordclient/IDiscordClient.ts";
 import { DiscordId } from "../models/DiscordId.ts";
+import { formatMessage } from "../models/Message.ts";
 import { MAX_MESSAGES } from "../models/MessageRange.ts";
-import { formatMessage } from "./formatMessage.ts";
 import type { ITool } from "./ITool.ts";
 
 const inputSchema = z

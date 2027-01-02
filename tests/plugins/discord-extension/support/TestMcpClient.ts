@@ -2,7 +2,7 @@ import { InMemoryTransport } from "../../../../plugins/discord-extension/node_mo
 import { DiscordClient } from "../../../../plugins/discord-extension/src/client/discordclient/DiscordClient.ts";
 import { DiscordHttpClient } from "../../../../plugins/discord-extension/src/client/httpclient/DiscordHttpClient.ts";
 import { DiscordMcpServer } from "../../../../plugins/discord-extension/src/mcp/DiscordMcpServer.ts";
-import { createTools } from "../../../../plugins/discord-extension/src/tools/createTools.ts";
+import { createTools } from "../../../../plugins/discord-extension/src/mcp/createTools.ts";
 
 const ALL_ON = { DISCORD_ALLOW_POST: "true", DISCORD_ALLOW_DELETE: "true" };
 

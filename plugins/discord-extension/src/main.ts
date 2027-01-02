@@ -1,7 +1,7 @@
 import { DiscordClient } from "./client/discordclient/DiscordClient.ts";
 import { DiscordHttpClient } from "./client/httpclient/DiscordHttpClient.ts";
 import { DiscordMcpServer } from "./mcp/DiscordMcpServer.ts";
-import { createTools } from "./tools/createTools.ts";
+import { createTools } from "./mcp/createTools.ts";
 
 const CLOUD_PLACEHOLDER_TOKEN = "replaced-by-network-secret";
 

@@ -1,13 +1,13 @@
 import type { IDiscordClient } from "../client/discordclient/IDiscordClient.ts";
-import { CreateThreadTool } from "./CreateThreadTool.ts";
-import { DeleteMessageTool } from "./DeleteMessageTool.ts";
-import { EditMessageTool } from "./EditMessageTool.ts";
-import type { ITool } from "./ITool.ts";
-import { ListChannelsTool } from "./ListChannelsTool.ts";
-import { PostMessageTool } from "./PostMessageTool.ts";
-import { ReadMessagesTool } from "./ReadMessagesTool.ts";
-import { SearchMembersTool } from "./SearchMembersTool.ts";
-import { SearchMessagesTool } from "./SearchMessagesTool.ts";
+import { CreateThreadTool } from "../tools/CreateThreadTool.ts";
+import { DeleteMessageTool } from "../tools/DeleteMessageTool.ts";
+import { EditMessageTool } from "../tools/EditMessageTool.ts";
+import type { ITool } from "../tools/ITool.ts";
+import { ListChannelsTool } from "../tools/ListChannelsTool.ts";
+import { PostMessageTool } from "../tools/PostMessageTool.ts";
+import { ReadMessagesTool } from "../tools/ReadMessagesTool.ts";
+import { SearchMembersTool } from "../tools/SearchMembersTool.ts";
+import { SearchMessagesTool } from "../tools/SearchMessagesTool.ts";
 
 export function createTools(discord: IDiscordClient, env: NodeJS.ProcessEnv): ITool[] {
   const tools: ITool[] = [
