@@ -1,6 +1,6 @@
 {
   "name": "discord-extension",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Discord のメッセージを検索・閲覧・投稿する（非公式プラグイン）。",
   "author": {
     "name": "Ryo"
